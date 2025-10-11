@@ -26,8 +26,20 @@ export async function deleteProfile(): Promise<void> {
 }
 
 /**
- * Export user's data.
+ * Export user's data as CSV.
  */
-export async function exportProfileData(): Promise<any> {
-  return apiClient.get<any>('/profile/export');
+export async function exportProfileData(): Promise<Blob> {
+  const response = await fetch('/api/profile/export', {
+    method: 'GET',
+    credentials: 'include',
+    headers: {
+      'Accept': 'text/csv'
+    }
+  });
+  
+  if (!response.ok) {
+    throw new Error(`Export failed: ${response.statusText}`);
+  }
+  
+  return response.blob();
 }

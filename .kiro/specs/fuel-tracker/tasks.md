@@ -185,13 +185,13 @@
     - Implement proper ARIA labels and keyboard navigation
     - _Requirements: 10.2, 10.3_
 
-- [ ] 11. Implement data export and privacy features
-  - [ ] 11.1 Create data export functionality
+- [x] 11. Implement data export and privacy features
+  - [x] 11.1 Create data export functionality
     - Implement CSV export for all user data
     - Add data export API endpoint
     - _Requirements: 8.5_
   
-  - [ ] 11.2 Add account deletion capability
+  - [x] 11.2 Add account deletion capability
     - Implement hard delete functionality for user accounts
     - Create confirmation flow for account deletion
     - _Requirements: 8.4, 8.5_

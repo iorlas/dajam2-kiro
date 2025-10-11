@@ -79,14 +79,13 @@ const Settings: React.FC<SettingsProps> = () => {
 
   const handleExportData = async () => {
     try {
-      const data = await exportProfileData();
+      const blob = await exportProfileData();
       
-      // Create and download JSON file
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      // Create and download CSV file
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `fuel-tracker-data-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `fuel-tracker-data-${new Date().toISOString().split('T')[0]}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -301,7 +300,7 @@ const Settings: React.FC<SettingsProps> = () => {
               Export My Data
             </button>
             <p className="mt-1 text-sm text-gray-500">
-              Download all your data in JSON format
+              Download all your data in CSV format
             </p>
           </div>
 
@@ -323,22 +322,43 @@ const Settings: React.FC<SettingsProps> = () => {
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Delete Account</h3>
-            <p className="text-gray-600 mb-6">
-              Are you sure you want to delete your account? This action cannot be undone and will permanently delete all your data.
-            </p>
+            <div className="flex items-center mb-4">
+              <div className="flex-shrink-0">
+                <svg className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+              </div>
+              <h3 className="ml-3 text-lg font-semibold text-gray-900">Delete Account</h3>
+            </div>
+            
+            <div className="mb-6">
+              <p className="text-gray-600 mb-4">
+                Are you sure you want to delete your account? This action cannot be undone and will permanently delete:
+              </p>
+              <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 ml-4">
+                <li>Your profile and account information</li>
+                <li>All vehicles and their details</li>
+                <li>All fuel entries and history</li>
+                <li>All statistics and calculations</li>
+                <li>All authentication sessions</li>
+              </ul>
+              <p className="text-red-600 text-sm mt-4 font-medium">
+                Consider exporting your data first if you want to keep a backup.
+              </p>
+            </div>
+            
             <div className="flex justify-end space-x-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50"
+                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeleteAccount}
-                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
+                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
               >
-                Delete Account
+                Delete Account Permanently
               </button>
             </div>
           </div>

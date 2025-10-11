@@ -1,13 +1,19 @@
 """
 User profile management API endpoints.
 """
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field, validator, ConfigDict
 from typing import Optional
+import csv
+import io
+from datetime import datetime
 
 from app.database.connection import get_db
 from app.models.user import User
+from app.models.vehicle import Vehicle
+from app.models.fuel_entry import FuelEntry
+from app.models.auth_event import AuthEvent
 from app.api.auth import get_current_user
 
 router = APIRouter()
@@ -168,20 +174,101 @@ async def export_profile_data(
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
     
-    # For now, return basic user data
-    # This will be expanded when we implement vehicles and fuel entries
-    export_data = {
-        "user_profile": {
-            "id": user.id,
-            "email": user.email,
-            "display_name": user.display_name,
-            "preferred_currency": user.preferred_currency,
-            "preferred_distance_unit": user.preferred_distance_unit,
-            "preferred_volume_unit": user.preferred_volume_unit,
-            "timezone": user.timezone,
-            "created_at": user.created_at.isoformat() if user.created_at else None,
-            "updated_at": user.updated_at.isoformat() if user.updated_at else None
-        }
-    }
+    # Create CSV content with all user data
+    output = io.StringIO()
     
-    return export_data
+    # Export user profile data
+    output.write("=== USER PROFILE ===\n")
+    profile_writer = csv.writer(output)
+    profile_writer.writerow(["Field", "Value"])
+    profile_writer.writerow(["ID", user.id])
+    profile_writer.writerow(["Email", user.email])
+    profile_writer.writerow(["Display Name", user.display_name or ""])
+    profile_writer.writerow(["Preferred Currency", user.preferred_currency])
+    profile_writer.writerow(["Preferred Distance Unit", user.preferred_distance_unit])
+    profile_writer.writerow(["Preferred Volume Unit", user.preferred_volume_unit])
+    profile_writer.writerow(["Timezone", user.timezone or ""])
+    profile_writer.writerow(["Created At", user.created_at.isoformat() if user.created_at else ""])
+    profile_writer.writerow(["Updated At", user.updated_at.isoformat() if user.updated_at else ""])
+    output.write("\n")
+    
+    # Export vehicles data
+    vehicles = db.query(Vehicle).filter(Vehicle.user_id == user.id).all()
+    output.write("=== VEHICLES ===\n")
+    if vehicles:
+        vehicle_writer = csv.writer(output)
+        vehicle_writer.writerow(["ID", "Name", "Make", "Model", "Year", "Fuel Type", "Created At", "Updated At"])
+        for vehicle in vehicles:
+            vehicle_writer.writerow([
+                vehicle.id,
+                vehicle.name,
+                vehicle.make or "",
+                vehicle.model or "",
+                vehicle.year or "",
+                vehicle.fuel_type or "",
+                vehicle.created_at.isoformat() if vehicle.created_at else "",
+                vehicle.updated_at.isoformat() if vehicle.updated_at else ""
+            ])
+    else:
+        output.write("No vehicles found\n")
+    output.write("\n")
+    
+    # Export fuel entries data
+    fuel_entries = db.query(FuelEntry).filter(FuelEntry.user_id == user.id).order_by(FuelEntry.date.desc()).all()
+    output.write("=== FUEL ENTRIES ===\n")
+    if fuel_entries:
+        fuel_writer = csv.writer(output)
+        fuel_writer.writerow([
+            "ID", "Vehicle ID", "Date", "Odometer Reading", "Station Name", 
+            "Fuel Brand", "Fuel Grade", "Quantity (Liters)", "Total Amount", 
+            "Notes", "Created At", "Updated At"
+        ])
+        for entry in fuel_entries:
+            fuel_writer.writerow([
+                entry.id,
+                entry.vehicle_id,
+                entry.date.isoformat() if entry.date else "",
+                entry.odometer_reading,
+                entry.station_name,
+                entry.fuel_brand,
+                entry.fuel_grade,
+                float(entry.quantity_liters) if entry.quantity_liters else "",
+                float(entry.total_amount) if entry.total_amount else "",
+                entry.notes or "",
+                entry.created_at.isoformat() if entry.created_at else "",
+                entry.updated_at.isoformat() if entry.updated_at else ""
+            ])
+    else:
+        output.write("No fuel entries found\n")
+    output.write("\n")
+    
+    # Export authentication events
+    auth_events = db.query(AuthEvent).filter(AuthEvent.user_id == user.id).order_by(AuthEvent.created_at.desc()).limit(100).all()
+    output.write("=== AUTHENTICATION EVENTS (Last 100) ===\n")
+    if auth_events:
+        auth_writer = csv.writer(output)
+        auth_writer.writerow(["ID", "Event Type", "IP Address", "User Agent", "Created At"])
+        for event in auth_events:
+            auth_writer.writerow([
+                event.id,
+                event.event_type,
+                event.ip_address or "",
+                event.user_agent or "",
+                event.created_at.isoformat() if event.created_at else ""
+            ])
+    else:
+        output.write("No authentication events found\n")
+    
+    # Generate filename with timestamp
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"fuel_tracker_export_{timestamp}.csv"
+    
+    # Return CSV as downloadable file
+    csv_content = output.getvalue()
+    output.close()
+    
+    return Response(
+        content=csv_content,
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
