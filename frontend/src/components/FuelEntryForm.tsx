@@ -3,6 +3,7 @@ import { FuelEntry, FuelEntryCreate, FuelEntryUpdate } from '../api/fuel-entries
 import { Vehicle } from '../types/vehicle';
 import { detectFormChanges, FuelEntryFormData } from '../utils/changeDetection';
 import { ApiClientError, isValidationError } from '../api/client';
+import { NumberFormatter } from '../utils/conversions';
 
 interface FuelEntryFormProps {
   vehicles: Vehicle[];
@@ -45,7 +46,7 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
     
     if (quantity > 0 && total > 0) {
       const price = total / quantity;
-      setUnitPrice(price.toFixed(3));
+      setUnitPrice(price.toFixed(2));
     } else {
       setUnitPrice('');
     }
@@ -424,7 +425,7 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
         {unitPrice && (
           <div className="bg-gray-50 p-3 rounded-md">
             <p className="text-sm text-gray-600">
-              <span className="font-medium">Unit Price:</span> ${unitPrice}/L
+              <span className="font-medium">Unit Price:</span> {NumberFormatter.formatCurrency(parseFloat(unitPrice))}/L
             </p>
           </div>
         )}

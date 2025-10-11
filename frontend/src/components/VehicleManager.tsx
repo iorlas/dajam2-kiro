@@ -173,7 +173,7 @@ const VehicleManager: React.FC = () => {
         />
       )}
 
-      {vehicles.length === 0 ? (
+      {vehicles.length === 0 && !showForm ? (
         <div className="text-center py-12" role="region" aria-labelledby="no-vehicles-heading">
           <div className="mx-auto h-12 w-12 text-gray-400" aria-hidden="true">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
