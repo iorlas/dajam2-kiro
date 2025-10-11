@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Settings from './pages/Settings'
+import Vehicles from './pages/Vehicles'
 
 function App() {
   return (
@@ -18,15 +19,24 @@ function App() {
                 <p className="text-blue-800 mb-2">
                   To start using Fuel Tracker, visit the Settings page to create an account and configure your preferences.
                 </p>
-                <a 
-                  href="/settings" 
-                  className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-                >
-                  Go to Settings
-                </a>
+                <div className="space-x-3">
+                  <a 
+                    href="/settings" 
+                    className="inline-block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                  >
+                    Go to Settings
+                  </a>
+                  <a 
+                    href="/vehicles" 
+                    className="inline-block bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+                  >
+                    Manage Vehicles
+                  </a>
+                </div>
               </div>
             </div>
           } />
+          <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </Layout>

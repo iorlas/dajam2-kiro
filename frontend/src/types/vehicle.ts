@@ -4,14 +4,14 @@
 
 export interface Vehicle {
   id: number;
-  userId: number;
+  user_id: number;
   name: string;
   make?: string;
   model?: string;
   year?: number;
-  fuelType?: string;
-  createdAt: string;
-  updatedAt: string;
+  fuel_type?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CreateVehicleRequest {
@@ -19,7 +19,7 @@ export interface CreateVehicleRequest {
   make?: string;
   model?: string;
   year?: number;
-  fuelType?: string;
+  fuel_type?: string;
 }
 
 export interface UpdateVehicleRequest {
@@ -27,7 +27,7 @@ export interface UpdateVehicleRequest {
   make?: string;
   model?: string;
   year?: number;
-  fuelType?: string;
+  fuel_type?: string;
 }
 
 export interface VehicleListResponse {

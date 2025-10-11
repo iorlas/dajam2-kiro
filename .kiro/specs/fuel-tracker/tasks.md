@@ -60,18 +60,18 @@
     - Add real-time preview of unit conversions
     - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 5. Develop vehicle management system
-  - [ ] 5.1 Create vehicle API endpoints
+- [x] 5. Develop vehicle management system
+  - [x] 5.1 Create vehicle API endpoints
     - Implement CRUD operations for vehicle management
     - Add data validation and user ownership checks
     - _Requirements: 3.1, 3.2, 3.3, 8.2_
   
-  - [ ] 5.2 Build vehicle management UI
+  - [x] 5.2 Build vehicle management UI
     - Create vehicle list, add, edit, and delete components
     - Add confirmation dialogs for destructive operations
     - _Requirements: 3.1, 3.2, 3.3_
   
-  - [ ]* 5.3 Write vehicle management tests
+  - [x] 5.3 Write vehicle management tests
     - Create unit tests for vehicle validation logic
     - Write integration tests for vehicle CRUD operations
     - _Requirements: 3.1, 3.2, 3.3_
