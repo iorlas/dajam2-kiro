@@ -46,8 +46,14 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   const styles = variantStyles[variant];
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div 
+      className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      aria-describedby="dialog-description"
+    >
+      <div className="relative top-20 mx-auto p-5 border w-96 max-w-md shadow-lg rounded-md bg-white">
         <div className="mt-3">
           <div className="flex items-center">
             <div className={`mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 ${styles.icon}`}>
@@ -56,6 +62,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -68,11 +75,11 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </div>
           
           <div className="mt-3 text-center">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
+            <h3 className="text-lg leading-6 font-medium text-gray-900" id="dialog-title">
               {title}
             </h3>
             <div className="mt-2 px-7 py-3">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500" id="dialog-description">
                 {message}
               </p>
             </div>
@@ -84,7 +91,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50"
+            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 focus:bg-gray-200 rounded-md focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 transition-colors"
+            aria-label={`${cancelText} this action`}
           >
             {cancelText}
           </button>
@@ -92,7 +100,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`px-4 py-2 text-white rounded-md focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${styles.button}`}
+            className={`px-4 py-2 text-white rounded-md focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${styles.button}`}
+            aria-label={loading ? 'Processing request' : `${confirmText} this action`}
           >
             {loading ? 'Processing...' : confirmText}
           </button>

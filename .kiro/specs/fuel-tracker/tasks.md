@@ -175,12 +175,12 @@
     - Add automatic redirect to login when not authenticated
     - _Requirements: 1.5, 10.1_
   
-  - [ ] 10.3 Implement routing and navigation guards
+  - [x] 10.3 Implement routing and navigation guards
     - Set up client-side routing for all application screens
     - Add navigation guards for authentication
     - _Requirements: 10.1, 10.2, 10.3_
   
-  - [ ] 10.4 Add responsive design and accessibility
+  - [x] 10.4 Add responsive design and accessibility
     - Ensure mobile-first responsive design
     - Implement proper ARIA labels and keyboard navigation
     - _Requirements: 10.2, 10.3_

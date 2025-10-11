@@ -41,7 +41,7 @@ export function FormField({
   className = ''
 }: FormFieldProps) {
   const baseInputClasses = `
-    block w-full px-3 py-2 border rounded-md shadow-sm
+    block w-full px-3 py-2 border rounded-md shadow-sm transition-colors
     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
     disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
     ${error 
@@ -70,6 +70,8 @@ export function FormField({
             disabled={disabled}
             rows={rows}
             className={baseInputClasses}
+            aria-describedby={error ? `${name}-error` : undefined}
+            aria-invalid={error ? 'true' : 'false'}
           />
         );
 
@@ -84,6 +86,8 @@ export function FormField({
             required={required}
             disabled={disabled}
             className={baseInputClasses}
+            aria-describedby={error ? `${name}-error` : undefined}
+            aria-invalid={error ? 'true' : 'false'}
           >
             {placeholder && (
               <option value="" disabled>
@@ -114,6 +118,9 @@ export function FormField({
             max={max}
             step={step}
             className={baseInputClasses}
+            aria-describedby={error ? `${name}-error` : undefined}
+            aria-invalid={error ? 'true' : 'false'}
+            autoComplete={type === 'email' ? 'email' : type === 'password' ? 'current-password' : undefined}
           />
         );
     }
@@ -129,12 +136,13 @@ export function FormField({
       {renderInput()}
       
       {error && (
-        <div className="mt-1 flex items-center">
+        <div className="mt-1 flex items-center" id={`${name}-error`} role="alert" aria-live="polite">
           <svg
-            className="h-4 w-4 text-red-500 mr-1"
+            className="h-4 w-4 text-red-500 mr-1 flex-shrink-0"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"

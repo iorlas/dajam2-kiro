@@ -156,19 +156,19 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
   const selectedVehicle = vehicles.find(v => v.id === Number(formData.vehicle_id));
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-semibold mb-6">
+    <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
+      <h2 className="text-xl font-semibold mb-6" id="fuel-entry-form-title">
         {entry ? 'Edit Fuel Entry' : 'Add Fuel Entry'}
       </h2>
 
       {/* General Error Display */}
       {serverErrors.general && (
-        <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
+        <div className="bg-red-50 border border-red-200 rounded-md p-4 mb-4" role="alert" aria-live="polite">
           <p className="text-red-800">{serverErrors.general}</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6" aria-labelledby="fuel-entry-form-title">
         {/* Vehicle Selection */}
         <div>
           <label htmlFor="vehicle_id" className="block text-sm font-medium text-gray-700 mb-1">
@@ -299,7 +299,7 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
         </div>
 
         {/* Quantity and Total Amount Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Quantity */}
           <div>
             <label htmlFor="quantity_liters" className="block text-sm font-medium text-gray-700 mb-1">
@@ -373,19 +373,21 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
         </div>
 
         {/* Form Actions */}
-        <div className="flex justify-end space-x-3 pt-4">
+        <div className="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-3 pt-4">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
+            className="w-full sm:w-auto px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 disabled:opacity-50 transition-colors"
             disabled={isLoading}
+            aria-label="Cancel editing fuel entry"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             disabled={isLoading}
+            aria-label={isLoading ? 'Saving fuel entry' : (entry ? 'Update fuel entry' : 'Add fuel entry')}
           >
             {isLoading ? 'Saving...' : (entry ? 'Update Entry' : 'Add Entry')}
           </button>

@@ -105,12 +105,12 @@ const VehicleForm: React.FC<VehicleFormProps> = ({
   };
 
   return (
-    <div className="bg-white shadow rounded-lg p-6">
-      <h3 className="text-lg font-medium text-gray-900 mb-4">
+    <div className="bg-white shadow rounded-lg p-4 sm:p-6">
+      <h3 className="text-lg font-medium text-gray-900 mb-4" id="vehicle-form-title">
         {vehicle ? 'Edit Vehicle' : 'Add New Vehicle'}
       </h3>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6" aria-labelledby="vehicle-form-title">
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
             Vehicle Name *
@@ -131,7 +131,7 @@ const VehicleForm: React.FC<VehicleFormProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="make" className="block text-sm font-medium text-gray-700 mb-1">
               Make
@@ -139,15 +139,18 @@ const VehicleForm: React.FC<VehicleFormProps> = ({
             <input
               type="text"
               id="make"
+              name="make"
               value={formData.make}
               onChange={(e) => handleInputChange('make', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+              className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition-colors ${
                 errors.make ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="e.g., Honda"
+              aria-describedby={errors.make ? 'make-error' : undefined}
+              aria-invalid={errors.make ? 'true' : 'false'}
             />
             {errors.make && (
-              <p className="mt-1 text-sm text-red-600">{errors.make}</p>
+              <p className="mt-1 text-sm text-red-600" id="make-error" role="alert">{errors.make}</p>
             )}
           </div>
 
@@ -158,20 +161,23 @@ const VehicleForm: React.FC<VehicleFormProps> = ({
             <input
               type="text"
               id="model"
+              name="model"
               value={formData.model}
               onChange={(e) => handleInputChange('model', e.target.value)}
-              className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+              className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition-colors ${
                 errors.model ? 'border-red-300' : 'border-gray-300'
               }`}
               placeholder="e.g., Civic"
+              aria-describedby={errors.model ? 'model-error' : undefined}
+              aria-invalid={errors.model ? 'true' : 'false'}
             />
             {errors.model && (
-              <p className="mt-1 text-sm text-red-600">{errors.model}</p>
+              <p className="mt-1 text-sm text-red-600" id="model-error" role="alert">{errors.model}</p>
             )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="year" className="block text-sm font-medium text-gray-700 mb-1">
               Year
@@ -219,18 +225,20 @@ const VehicleForm: React.FC<VehicleFormProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-end space-x-3 pt-4">
+        <div className="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-3 pt-4">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+            className="w-full sm:w-auto px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 focus:bg-gray-200 rounded-md focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 focus:outline-none transition-colors"
+            aria-label="Cancel vehicle editing"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            aria-label={loading ? 'Saving vehicle' : (vehicle ? 'Update vehicle information' : 'Add new vehicle')}
           >
             {loading ? 'Saving...' : (vehicle ? 'Update Vehicle' : 'Add Vehicle')}
           </button>

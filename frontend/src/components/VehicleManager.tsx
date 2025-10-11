@@ -138,8 +138,8 @@ const VehicleManager: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="flex justify-center items-center py-8" role="status" aria-label="Loading vehicles">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" aria-hidden="true"></div>
         <span className="ml-2 text-gray-600">Loading vehicles...</span>
       </div>
     );
@@ -147,18 +147,19 @@ const VehicleManager: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <h2 className="text-2xl font-bold text-gray-900">My Vehicles</h2>
         <button
           onClick={handleAddVehicle}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none transition-colors"
+          aria-label="Add a new vehicle"
         >
           Add Vehicle
         </button>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-md">
+        <div className="p-4 bg-red-50 border border-red-200 rounded-md" role="alert" aria-live="polite">
           <p className="text-red-800">{error}</p>
         </div>
       )}
@@ -173,8 +174,8 @@ const VehicleManager: React.FC = () => {
       )}
 
       {vehicles.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="mx-auto h-12 w-12 text-gray-400">
+        <div className="text-center py-12" role="region" aria-labelledby="no-vehicles-heading">
+          <div className="mx-auto h-12 w-12 text-gray-400" aria-hidden="true">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
@@ -184,14 +185,15 @@ const VehicleManager: React.FC = () => {
               />
             </svg>
           </div>
-          <h3 className="mt-2 text-sm font-medium text-gray-900">No vehicles</h3>
+          <h3 id="no-vehicles-heading" className="mt-2 text-sm font-medium text-gray-900">No vehicles</h3>
           <p className="mt-1 text-sm text-gray-500">
             Get started by adding your first vehicle.
           </p>
           <div className="mt-6">
             <button
               onClick={handleAddVehicle}
-              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+              aria-label="Add your first vehicle"
             >
               Add Vehicle
             </button>
@@ -199,14 +201,14 @@ const VehicleManager: React.FC = () => {
         </div>
       ) : (
         <div className="bg-white shadow overflow-hidden sm:rounded-md">
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-gray-200" role="list" aria-label="Vehicle list">
             {vehicles.map((vehicle) => (
               <li key={vehicle.id}>
-                <div className="px-4 py-4 flex items-center justify-between">
-                  <div className="flex-1">
+                <div className="px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center">
                       <div className="flex-shrink-0">
-                        <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center" aria-hidden="true">
                           <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path
                               strokeLinecap="round"
@@ -217,8 +219,8 @@ const VehicleManager: React.FC = () => {
                           </svg>
                         </div>
                       </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">
+                      <div className="ml-4 min-w-0 flex-1">
+                        <div className="text-sm font-medium text-gray-900 truncate">
                           {formatVehicleDisplay(vehicle)}
                         </div>
                         <div className="text-sm text-gray-500">
@@ -231,16 +233,18 @@ const VehicleManager: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
                     <button
                       onClick={() => handleEditVehicle(vehicle)}
-                      className="text-blue-600 hover:text-blue-900 text-sm font-medium"
+                      className="text-blue-600 hover:text-blue-900 focus:text-blue-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-colors"
+                      aria-label={`Edit vehicle ${vehicle.name}`}
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDeleteClick(vehicle)}
-                      className="text-red-600 hover:text-red-900 text-sm font-medium"
+                      className="text-red-600 hover:text-red-900 focus:text-red-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-colors"
+                      aria-label={`Delete vehicle ${vehicle.name}`}
                     >
                       Delete
                     </button>

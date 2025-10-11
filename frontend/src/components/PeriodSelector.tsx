@@ -14,16 +14,23 @@ const PERIOD_OPTIONS = [
 
 export default function PeriodSelector({ selectedPeriod, onPeriodChange }: PeriodSelectorProps) {
   return (
-    <select
-      value={selectedPeriod}
-      onChange={(e) => onPeriodChange(Number(e.target.value))}
-      className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-    >
-      {PERIOD_OPTIONS.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <div className="min-w-0">
+      <label htmlFor="period-selector" className="sr-only">
+        Select time period for data
+      </label>
+      <select
+        id="period-selector"
+        value={selectedPeriod}
+        onChange={(e) => onPeriodChange(Number(e.target.value))}
+        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+        aria-label="Select time period to filter data"
+      >
+        {PERIOD_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }
