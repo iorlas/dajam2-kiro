@@ -2,6 +2,8 @@
  * Vehicle management API client functions.
  */
 import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../types/vehicle';
+
+export type { Vehicle };
 import { apiClient } from './client';
 
 /**

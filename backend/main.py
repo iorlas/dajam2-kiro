@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -18,6 +19,9 @@ from app.core.logging_config import setup_logging
 setup_logging()
 
 app = FastAPI(title="Fuel Tracker API", version="1.0.0")
+
+# Add compression middleware for better performance
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Configure CORS
 app.add_middleware(
@@ -49,3 +53,9 @@ async def root():
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
+
+@app.get("/cache-stats")
+async def cache_stats():
+    """Get cache statistics for monitoring."""
+    from app.core.cache import get_cache_stats
+    return get_cache_stats()

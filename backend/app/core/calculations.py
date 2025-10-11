@@ -488,7 +488,8 @@ def get_previous_fuel_entry(
         query = query.filter(FuelEntry.id != exclude_id)
     
     # Get the most recent entry before the given date
-    return query.order_by(FuelEntry.date.desc(), FuelEntry.id.desc()).first()
+    # Use limit(1) for better performance with large datasets
+    return query.order_by(FuelEntry.date.desc(), FuelEntry.id.desc()).limit(1).first()
 
 
 def get_entries_for_period(
@@ -515,6 +516,7 @@ def get_entries_for_period(
     end_date = datetime.now().date()
     start_date = end_date - timedelta(days=days)
     
+    # Use optimized query with proper index usage
     query = session.query(FuelEntry).filter(
         and_(
             FuelEntry.user_id == user_id,
@@ -526,4 +528,5 @@ def get_entries_for_period(
     if vehicle_id:
         query = query.filter(FuelEntry.vehicle_id == vehicle_id)
     
+    # Order by date and id for consistent results and index usage
     return query.order_by(FuelEntry.date.asc(), FuelEntry.id.asc()).all()

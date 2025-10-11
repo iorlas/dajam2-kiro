@@ -18,6 +18,7 @@ from ..models.vehicle import Vehicle
 from ..models.fuel_entry import FuelEntry
 from ..core.calculations import FuelStatistics
 from ..core.formatting import StatisticsFormatter, DisplayFormatter
+from ..core.cache import cached_statistics
 
 
 router = APIRouter(tags=["statistics"])
@@ -71,6 +72,7 @@ class ChartDataResponse(BaseModel):
 
 
 @router.get("/dashboard", response_model=DashboardStatsResponse)
+@cached_statistics(ttl=300)  # Cache for 5 minutes
 def get_dashboard_statistics(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_authenticated_user),
@@ -123,6 +125,7 @@ def get_dashboard_statistics(
 
 
 @router.get("/brand-comparison", response_model=List[BrandStatisticResponse])
+@cached_statistics(ttl=600)  # Cache for 10 minutes (less frequent changes)
 def get_brand_comparison(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_authenticated_user),
@@ -172,6 +175,7 @@ def get_brand_comparison(
 
 
 @router.get("/chart-data", response_model=ChartDataResponse)
+@cached_statistics(ttl=300)  # Cache for 5 minutes
 def get_chart_data(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_authenticated_user),

@@ -60,5 +60,5 @@ export interface FuelEntryListResponse {
 }
 
 export interface FuelEntryWithCalculations extends FuelEntry {
-  calculations: CalculatedMetrics;
+  calculations: import('./calculations').CalculatedMetrics;
 }

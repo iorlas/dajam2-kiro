@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, validator
 from ..database.connection import get_db
 from .auth import get_current_user
 from ..core.fuel_entry_validation import validate_fuel_entry_data
+from ..core.cache import invalidate_user_statistics_cache
 from ..models.user import User
 from ..models.vehicle import Vehicle
 from ..models.fuel_entry import FuelEntry
@@ -236,6 +237,9 @@ def create_fuel_entry(
     db.commit()
     db.refresh(fuel_entry)
     
+    # Invalidate statistics cache since data changed
+    invalidate_user_statistics_cache(current_user.id)
+    
     # Calculate metrics
     previous_entry = get_previous_entry(db, current_user.id, entry_data.vehicle_id, entry_data.date, fuel_entry.id)
     metrics = calculate_entry_metrics(fuel_entry, previous_entry)
@@ -426,6 +430,9 @@ def update_fuel_entry(
     db.commit()
     db.refresh(entry)
     
+    # Invalidate statistics cache since data changed
+    invalidate_user_statistics_cache(current_user.id)
+    
     # Calculate metrics
     previous_entry = get_previous_entry(db, current_user.id, entry.vehicle_id, entry.date, entry.id)
     metrics = calculate_entry_metrics(entry, previous_entry)
@@ -455,5 +462,8 @@ def delete_fuel_entry(
     
     db.delete(entry)
     db.commit()
+    
+    # Invalidate statistics cache since data changed
+    invalidate_user_statistics_cache(current_user.id)
     
     return None
