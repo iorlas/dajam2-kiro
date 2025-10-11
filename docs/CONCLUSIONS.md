@@ -39,7 +39,7 @@ A working, feature-complete product was achieved by 15:30 Istanbul time, hence i
 Additional UI improvements and bug fixes took additional 1-2 hours in and out, with a few large breaks.
 - Missed requirement to work with PostgreSQL directly - picked up SQLite instead
 
-One problem tho was quite critical: initially it was developed using SQLite. So, we had to migrate from SQLite to PostgreSQL which felt like an easy task, but it took 1.5 hour, 1 rollback, and additional prompting to be done correctly.
+One problem tho was quite critical: initially it was developed using SQLite. So, we had to migrate from SQLite to PostgreSQL which felt like an easy task, but it took 1.5 hour, 1 rollback, andadditional prompting to be done correctly.
 
 Also, Kiro felt too rigid in terms of spec-drived development process, which limited flexibility of adapting to smaller changing without doing too much work.
 
