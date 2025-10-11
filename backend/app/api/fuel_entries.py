@@ -96,10 +96,15 @@ class FuelEntryResponse(BaseModel):
     quantity_liters: Decimal
     total_amount: Decimal
     notes: Optional[str]
+    # Raw calculated metrics
     unit_price: Decimal
     distance_since_last: Optional[int]
     consumption_l100km: Optional[Decimal]
+    consumption_mpg: Optional[Decimal]
     cost_per_km: Optional[Decimal]
+    cost_per_mile: Optional[Decimal]
+    # Formatted display values
+    formatted_metrics: Optional[Dict[str, Any]] = None
     created_at: datetime
     updated_at: datetime
 
@@ -125,41 +130,60 @@ class ValidationErrorResponse(BaseModel):
 
 
 def calculate_entry_metrics(entry: FuelEntry, previous_entry: Optional[FuelEntry]) -> Dict[str, Any]:
-    """Calculate metrics for a fuel entry."""
-    metrics = {
-        "unit_price": entry.total_amount / entry.quantity_liters,
-        "distance_since_last": None,
-        "consumption_l100km": None,
-        "cost_per_km": None
-    }
+    """
+    Calculate metrics for a fuel entry using the comprehensive calculation functions.
     
-    if previous_entry:
-        distance = entry.odometer_reading - previous_entry.odometer_reading
-        metrics["distance_since_last"] = distance
-        
-        if distance > 0:
-            # L/100km consumption
-            metrics["consumption_l100km"] = (entry.quantity_liters / distance) * 100
-            # Cost per km
-            metrics["cost_per_km"] = entry.total_amount / distance
+    Requirements: 5.1, 5.2, 5.3, 5.4, 5.5
+    """
+    from ..core.calculations import FuelCalculations
     
-    return metrics
+    return FuelCalculations.calculate_all_metrics(entry, previous_entry)
+
+
+def build_fuel_entry_response(entry: FuelEntry, metrics: Dict[str, Any], unit_system: str = 'metric', currency: str = 'USD') -> FuelEntryResponse:
+    """
+    Build a FuelEntryResponse from a fuel entry and its calculated metrics.
+    """
+    from ..core.formatting import DisplayFormatter
+    
+    # Generate formatted display values
+    formatted_metrics = DisplayFormatter.convert_and_format_metrics(
+        metrics, unit_system, currency
+    )
+    
+    return FuelEntryResponse(
+        id=entry.id,
+        vehicle_id=entry.vehicle_id,
+        vehicle_name=entry.vehicle.name,
+        date=entry.date,
+        odometer_reading=entry.odometer_reading,
+        station_name=entry.station_name,
+        fuel_brand=entry.fuel_brand,
+        fuel_grade=entry.fuel_grade,
+        quantity_liters=entry.quantity_liters,
+        total_amount=entry.total_amount,
+        notes=entry.notes,
+        unit_price=metrics["unit_price"],
+        distance_since_last=metrics["distance_since_last"],
+        consumption_l100km=metrics["consumption_l100km"],
+        consumption_mpg=metrics["consumption_mpg"],
+        cost_per_km=metrics["cost_per_km"],
+        cost_per_mile=metrics["cost_per_mile"],
+        formatted_metrics=formatted_metrics,
+        created_at=entry.created_at,
+        updated_at=entry.updated_at
+    )
 
 
 def get_previous_entry(session: Session, user_id: int, vehicle_id: int, entry_date: date, exclude_id: Optional[int] = None) -> Optional[FuelEntry]:
-    """Get the previous fuel entry for a vehicle before the given date."""
-    query = session.query(FuelEntry).filter(
-        and_(
-            FuelEntry.user_id == user_id,
-            FuelEntry.vehicle_id == vehicle_id,
-            FuelEntry.date <= entry_date
-        )
-    )
+    """
+    Get the previous fuel entry for a vehicle before the given date.
     
-    if exclude_id:
-        query = query.filter(FuelEntry.id != exclude_id)
+    Uses the improved implementation from calculations module.
+    """
+    from ..core.calculations import get_previous_fuel_entry
     
-    return query.order_by(desc(FuelEntry.date), desc(FuelEntry.id)).first()
+    return get_previous_fuel_entry(session, user_id, vehicle_id, entry_date, exclude_id)
 
 
 @router.post("/", response_model=FuelEntryResponse, status_code=201)
@@ -216,26 +240,12 @@ def create_fuel_entry(
     previous_entry = get_previous_entry(db, current_user.id, entry_data.vehicle_id, entry_data.date, fuel_entry.id)
     metrics = calculate_entry_metrics(fuel_entry, previous_entry)
     
-    # Build response
-    response_data = FuelEntryResponse(
-        id=fuel_entry.id,
-        vehicle_id=fuel_entry.vehicle_id,
-        vehicle_name=vehicle.name,
-        date=fuel_entry.date,
-        odometer_reading=fuel_entry.odometer_reading,
-        station_name=fuel_entry.station_name,
-        fuel_brand=fuel_entry.fuel_brand,
-        fuel_grade=fuel_entry.fuel_grade,
-        quantity_liters=fuel_entry.quantity_liters,
-        total_amount=fuel_entry.total_amount,
-        notes=fuel_entry.notes,
-        unit_price=metrics["unit_price"],
-        distance_since_last=metrics["distance_since_last"],
-        consumption_l100km=metrics["consumption_l100km"],
-        cost_per_km=metrics["cost_per_km"],
-        created_at=fuel_entry.created_at,
-        updated_at=fuel_entry.updated_at
-    )
+    # Build response (use user's preferred units from profile, defaulting to metric/USD)
+    unit_system = getattr(current_user, 'preferred_distance_unit', 'km')
+    unit_system = 'metric' if unit_system == 'km' else 'imperial'
+    currency = getattr(current_user, 'preferred_currency', 'USD')
+    
+    response_data = build_fuel_entry_response(fuel_entry, metrics, unit_system, currency)
     
     return response_data
 
@@ -253,7 +263,9 @@ def list_fuel_entries(
     fuel_brand: Optional[str] = Query(None, description="Filter by fuel brand (partial match)"),
     fuel_grade: Optional[str] = Query(None, description="Filter by fuel grade (partial match)"),
     sort_by: str = Query("date", regex="^(date|odometer_reading|station_name|fuel_brand|fuel_grade)$", description="Sort field"),
-    sort_order: str = Query("desc", regex="^(asc|desc)$", description="Sort order")
+    sort_order: str = Query("desc", regex="^(asc|desc)$", description="Sort order"),
+    unit_system: str = Query("metric", regex="^(metric|imperial)$", description="Unit system for formatted display"),
+    currency: str = Query("USD", description="Currency code for formatting")
 ):
     """List fuel entries with filtering, sorting, and pagination."""
     
@@ -310,25 +322,7 @@ def list_fuel_entries(
         previous_entry = get_previous_entry(db, current_user.id, entry.vehicle_id, entry.date, entry.id)
         metrics = calculate_entry_metrics(entry, previous_entry)
         
-        response_entries.append(FuelEntryResponse(
-            id=entry.id,
-            vehicle_id=entry.vehicle_id,
-            vehicle_name=entry.vehicle.name,
-            date=entry.date,
-            odometer_reading=entry.odometer_reading,
-            station_name=entry.station_name,
-            fuel_brand=entry.fuel_brand,
-            fuel_grade=entry.fuel_grade,
-            quantity_liters=entry.quantity_liters,
-            total_amount=entry.total_amount,
-            notes=entry.notes,
-            unit_price=metrics["unit_price"],
-            distance_since_last=metrics["distance_since_last"],
-            consumption_l100km=metrics["consumption_l100km"],
-            cost_per_km=metrics["cost_per_km"],
-            created_at=entry.created_at,
-            updated_at=entry.updated_at
-        ))
+        response_entries.append(build_fuel_entry_response(entry, metrics, unit_system, currency))
     
     total_pages = (total_count + page_size - 1) // page_size
     
@@ -345,7 +339,9 @@ def list_fuel_entries(
 def get_fuel_entry(
     entry_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_authenticated_user)
+    current_user: User = Depends(require_authenticated_user),
+    unit_system: str = Query("metric", regex="^(metric|imperial)$", description="Unit system for formatted display"),
+    currency: str = Query("USD", description="Currency code for formatting")
 ):
     """Get a specific fuel entry by ID."""
     
@@ -360,25 +356,7 @@ def get_fuel_entry(
     previous_entry = get_previous_entry(db, current_user.id, entry.vehicle_id, entry.date, entry.id)
     metrics = calculate_entry_metrics(entry, previous_entry)
     
-    return FuelEntryResponse(
-        id=entry.id,
-        vehicle_id=entry.vehicle_id,
-        vehicle_name=entry.vehicle.name,
-        date=entry.date,
-        odometer_reading=entry.odometer_reading,
-        station_name=entry.station_name,
-        fuel_brand=entry.fuel_brand,
-        fuel_grade=entry.fuel_grade,
-        quantity_liters=entry.quantity_liters,
-        total_amount=entry.total_amount,
-        notes=entry.notes,
-        unit_price=metrics["unit_price"],
-        distance_since_last=metrics["distance_since_last"],
-        consumption_l100km=metrics["consumption_l100km"],
-        cost_per_km=metrics["cost_per_km"],
-        created_at=entry.created_at,
-        updated_at=entry.updated_at
-    )
+    return build_fuel_entry_response(entry, metrics, unit_system, currency)
 
 
 @router.put("/{entry_id}", response_model=FuelEntryResponse)
@@ -452,25 +430,12 @@ def update_fuel_entry(
     previous_entry = get_previous_entry(db, current_user.id, entry.vehicle_id, entry.date, entry.id)
     metrics = calculate_entry_metrics(entry, previous_entry)
     
-    return FuelEntryResponse(
-        id=entry.id,
-        vehicle_id=entry.vehicle_id,
-        vehicle_name=entry.vehicle.name,
-        date=entry.date,
-        odometer_reading=entry.odometer_reading,
-        station_name=entry.station_name,
-        fuel_brand=entry.fuel_brand,
-        fuel_grade=entry.fuel_grade,
-        quantity_liters=entry.quantity_liters,
-        total_amount=entry.total_amount,
-        notes=entry.notes,
-        unit_price=metrics["unit_price"],
-        distance_since_last=metrics["distance_since_last"],
-        consumption_l100km=metrics["consumption_l100km"],
-        cost_per_km=metrics["cost_per_km"],
-        created_at=entry.created_at,
-        updated_at=entry.updated_at
-    )
+    # Use user's preferred units from profile
+    unit_system = getattr(current_user, 'preferred_distance_unit', 'km')
+    unit_system = 'metric' if unit_system == 'km' else 'imperial'
+    currency = getattr(current_user, 'preferred_currency', 'USD')
+    
+    return build_fuel_entry_response(entry, metrics, unit_system, currency)
 
 
 @router.delete("/{entry_id}", status_code=204)

@@ -103,23 +103,23 @@
     - Write integration tests for CRUD operations and filtering
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
-- [ ] 7. Build calculation engine for fuel metrics
-  - [ ] 7.1 Implement per-fill calculation functions
+- [x] 7. Build calculation engine for fuel metrics
+  - [x] 7.1 Implement per-fill calculation functions
     - Create functions for distance, unit price, and efficiency calculations
     - Implement cost per distance calculations
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
   
-  - [ ] 7.2 Create aggregation and statistics functions
+  - [x] 7.2 Create aggregation and statistics functions
     - Implement rolling average calculations
     - Create brand and grade comparison functions
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
   
-  - [ ] 7.3 Add calculation result formatting
+  - [x] 7.3 Add calculation result formatting
     - Implement proper rounding and decimal place formatting
     - Create display formatting for different unit systems
     - _Requirements: 5.6, 5.7, 5.8_
   
-  - [ ] 7.4 Write comprehensive calculation tests
+  - [x] 7.4 Write comprehensive calculation tests
     - Create unit tests for all calculation functions with edge cases
     - Test metric to imperial conversions thoroughly
     - Verify rounding and formatting accuracy
