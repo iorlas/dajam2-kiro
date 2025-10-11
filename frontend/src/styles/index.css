@@ -106,6 +106,186 @@
   }
 }
 
+@layer components {
+  /* Landing Page Component Styles */
+  
+  /* Hero Section Components */
+  .hero-gradient {
+    background: linear-gradient(135deg, theme('colors.primary.50') 0%, theme('colors.white') 50%, theme('colors.secondary.50') 100%);
+  }
+
+  .hero-title {
+    @apply text-hero-responsive font-bold text-neutral-900 leading-tight;
+    background: linear-gradient(135deg, theme('colors.neutral.900') 0%, theme('colors.primary.700') 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    @apply text-lead text-neutral-600 max-w-2xl;
+  }
+
+  /* Button Components */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-8 py-4 text-body font-semibold text-white bg-secondary-500 rounded-button shadow-card transition-all duration-300 ease-smooth hover:bg-secondary-600 hover:shadow-card-hover hover:scale-105 focus:outline-none focus:ring-4 focus:ring-secondary-200 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-8 py-4 text-body font-semibold text-primary-700 bg-white border-2 border-primary-200 rounded-button shadow-card transition-all duration-300 ease-smooth hover:bg-primary-50 hover:border-primary-300 hover:shadow-card-hover focus:outline-none focus:ring-4 focus:ring-primary-200;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-6 py-3 text-body font-medium text-neutral-600 bg-transparent rounded-button transition-all duration-300 ease-smooth hover:text-primary-600 hover:bg-primary-50 focus:outline-none focus:ring-4 focus:ring-primary-200;
+  }
+
+  /* Card Components */
+  .card {
+    @apply bg-white rounded-card shadow-card border border-neutral-100 transition-all duration-300 ease-smooth;
+  }
+
+  .card-hover {
+    @apply hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  .card-feature {
+    @apply bg-white rounded-feature shadow-feature border border-neutral-100 p-8 transition-all duration-300 ease-smooth hover:shadow-hero hover:-translate-y-2;
+  }
+
+  /* Section Components */
+  .section {
+    @apply py-xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-large {
+    @apply py-2xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-dark {
+    @apply bg-neutral-900 text-white;
+  }
+
+  .section-light {
+    @apply bg-neutral-50;
+  }
+
+  .section-trust {
+    @apply bg-success-50 border-t border-b border-success-200;
+  }
+
+  /* Container Components */
+  .container-landing {
+    @apply max-w-7xl mx-auto;
+  }
+
+  .container-content {
+    @apply max-w-4xl mx-auto;
+  }
+
+  .container-narrow {
+    @apply max-w-2xl mx-auto;
+  }
+
+  /* Grid Components */
+  .grid-features {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8;
+  }
+
+  .grid-testimonials {
+    @apply grid grid-cols-1 lg:grid-cols-2 gap-8;
+  }
+
+  .grid-split {
+    @apply grid grid-cols-1 lg:grid-cols-2 gap-12 items-center;
+  }
+
+  /* Typography Components */
+  .heading-section {
+    @apply text-section-responsive font-bold text-neutral-900 text-center mb-md;
+  }
+
+  .heading-feature {
+    @apply text-feature font-semibold text-neutral-900 mb-sm;
+  }
+
+  .text-muted {
+    @apply text-neutral-600;
+  }
+
+  .text-emphasis {
+    @apply text-primary-600 font-semibold;
+  }
+
+  /* Trust Indicators */
+  .trust-badge {
+    @apply inline-flex items-center px-4 py-2 bg-success-100 text-success-800 text-body-sm font-medium rounded-full border border-success-200;
+  }
+
+  .security-icon {
+    @apply w-6 h-6 text-success-600;
+  }
+
+  /* Animation Components */
+  .animate-on-scroll {
+    @apply opacity-0 translate-y-8 transition-all duration-700 ease-smooth;
+  }
+
+  .animate-on-scroll.in-view {
+    @apply opacity-100 translate-y-0;
+  }
+
+  .animate-float {
+    @apply animate-bounce-subtle;
+  }
+
+  /* Gradient Components */
+  .gradient-primary {
+    background: linear-gradient(135deg, theme('colors.primary.500') 0%, theme('colors.primary.700') 100%);
+  }
+
+  .gradient-secondary {
+    background: linear-gradient(135deg, theme('colors.secondary.400') 0%, theme('colors.secondary.600') 100%);
+  }
+
+  .gradient-text-primary {
+    background: linear-gradient(135deg, theme('colors.primary.600') 0%, theme('colors.primary.800') 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Icon Components */
+  .icon-feature {
+    @apply w-12 h-12 text-primary-500 mb-4;
+  }
+
+  .icon-small {
+    @apply w-5 h-5;
+  }
+
+  .icon-medium {
+    @apply w-8 h-8;
+  }
+
+  /* Image Components */
+  .image-hero {
+    @apply rounded-feature shadow-hero max-w-full h-auto;
+  }
+
+  .image-feature {
+    @apply rounded-card shadow-feature max-w-full h-auto;
+  }
+
+  /* Responsive Utilities */
+  .mobile-stack {
+    @apply flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4;
+  }
+
+  .mobile-center {
+    @apply text-center sm:text-left;
+  }
+}
+
 @layer utilities {
   /* Focus management utilities */
   .focus-trap {
@@ -127,7 +307,7 @@
     position: absolute;
     top: -40px;
     left: 6px;
-    background: theme('colors.blue.600');
+    background: theme('colors.primary.600');
     color: white;
     padding: 8px;
     text-decoration: none;
@@ -138,6 +318,108 @@
 
   .skip-link:focus {
     top: 6px;
+  }
+
+  /* Landing Page Specific Utilities */
+  .bg-automotive-gradient {
+    background: linear-gradient(135deg, theme('colors.primary.50') 0%, theme('colors.white') 30%, theme('colors.secondary.50') 100%);
+  }
+
+  .bg-dark-gradient {
+    background: linear-gradient(135deg, theme('colors.neutral.900') 0%, theme('colors.neutral.800') 100%);
+  }
+
+  .bg-trust-gradient {
+    background: linear-gradient(135deg, theme('colors.success.50') 0%, theme('colors.success.100') 100%);
+  }
+
+  /* Scroll Animation Utilities */
+  .scroll-fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .scroll-fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .scroll-fade-in-left {
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .scroll-fade-in-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .scroll-fade-in-right {
+    opacity: 0;
+    transform: translateX(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .scroll-fade-in-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Hover Effect Utilities */
+  .hover-lift {
+    @apply transition-transform duration-300 ease-smooth hover:-translate-y-2;
+  }
+
+  .hover-scale {
+    @apply transition-transform duration-300 ease-smooth hover:scale-105;
+  }
+
+  .hover-glow {
+    @apply transition-shadow duration-300 ease-smooth hover:shadow-hero;
+  }
+
+  /* Text Gradient Utilities */
+  .text-gradient-primary {
+    background: linear-gradient(135deg, theme('colors.primary.600') 0%, theme('colors.primary.800') 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .text-gradient-secondary {
+    background: linear-gradient(135deg, theme('colors.secondary.500') 0%, theme('colors.secondary.700') 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Spacing Utilities for Landing Page */
+  .space-section {
+    @apply space-y-xl;
+  }
+
+  .space-content {
+    @apply space-y-md;
+  }
+
+  .space-features {
+    @apply space-y-lg;
+  }
+
+  /* Border Utilities */
+  .border-automotive {
+    @apply border-primary-200;
+  }
+
+  .border-trust {
+    @apply border-success-200;
+  }
+
+  /* Backdrop Utilities */
+  .backdrop-automotive {
+    @apply backdrop-blur-sm bg-white/80;
   }
 
   /* Responsive text utilities */
@@ -151,5 +433,21 @@
 
   .text-responsive-xl {
     font-size: clamp(1.25rem, 4vw, 1.5rem);
+  }
+
+  /* Performance Utilities */
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .will-change-opacity {
+    will-change: opacity;
+  }
+
+  /* Print Utilities */
+  @media print {
+    .print-hidden {
+      display: none !important;
+    }
   }
 }
