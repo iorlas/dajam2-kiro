@@ -98,7 +98,7 @@
     - Add search functionality for stations, brands, and grades
     - _Requirements: 4.7, 4.8_
   
-  - [ ]* 6.5 Write fuel entry tests
+  - [x] 6.5 Write fuel entry tests
     - Create unit tests for validation logic
     - Write integration tests for CRUD operations and filtering
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_

@@ -420,3 +420,225 @@ class TestComprehensiveValidation:
         )
         
         assert errors == []
+
+
+class TestEdgeCases:
+    """Test edge cases and boundary conditions."""
+    
+    def test_odometer_validation_with_same_date_entries(self, db_session: Session):
+        """Test odometer validation when multiple entries have the same date."""
+        # Create test user and vehicle
+        user = User(email="test@example.com", password_hash="hash")
+        db_session.add(user)
+        db_session.flush()
+        
+        vehicle = Vehicle(user_id=user.id, name="Test Car")
+        db_session.add(vehicle)
+        db_session.flush()
+        
+        # Create two entries on the same date
+        same_date = date.today() - timedelta(days=5)
+        entry1 = FuelEntry(
+            user_id=user.id,
+            vehicle_id=vehicle.id,
+            date=same_date,
+            odometer_reading=10000,
+            station_name="Station A",
+            fuel_brand="Brand A",
+            fuel_grade="Regular",
+            quantity_liters=Decimal("40.0"),
+            total_amount=Decimal("60.00")
+        )
+        
+        entry2 = FuelEntry(
+            user_id=user.id,
+            vehicle_id=vehicle.id,
+            date=same_date,
+            odometer_reading=10050,
+            station_name="Station B",
+            fuel_brand="Brand B",
+            fuel_grade="Regular",
+            quantity_liters=Decimal("35.0"),
+            total_amount=Decimal("55.00")
+        )
+        
+        db_session.add_all([entry1, entry2])
+        db_session.commit()
+        
+        # Try to add another entry on the same date with odometer between existing ones
+        # Should fail because it would be less than the highest existing reading
+        with pytest.raises(FuelEntryValidationError) as exc_info:
+            validate_odometer_reading(
+                db_session, vehicle.id, 10025, same_date
+            )
+        assert "must be greater than previous reading" in exc_info.value.message
+        assert "10050" in exc_info.value.message
+    
+    def test_odometer_validation_different_vehicles(self, db_session: Session):
+        """Test that odometer validation is isolated per vehicle."""
+        # Create test user and two vehicles
+        user = User(email="test@example.com", password_hash="hash")
+        db_session.add(user)
+        db_session.flush()
+        
+        vehicle1 = Vehicle(user_id=user.id, name="Car 1")
+        vehicle2 = Vehicle(user_id=user.id, name="Car 2")
+        db_session.add_all([vehicle1, vehicle2])
+        db_session.flush()
+        
+        # Create entry for vehicle 1
+        entry1 = FuelEntry(
+            user_id=user.id,
+            vehicle_id=vehicle1.id,
+            date=date.today() - timedelta(days=5),
+            odometer_reading=50000,
+            station_name="Station A",
+            fuel_brand="Brand A",
+            fuel_grade="Regular",
+            quantity_liters=Decimal("40.0"),
+            total_amount=Decimal("60.00")
+        )
+        db_session.add(entry1)
+        db_session.commit()
+        
+        # Should be able to add entry for vehicle 2 with lower odometer reading
+        validate_odometer_reading(
+            db_session, vehicle2.id, 10000, date.today()
+        )  # Should not raise
+    
+    def test_decimal_precision_validation(self):
+        """Test validation with various decimal precisions."""
+        # Test very small positive values
+        errors = validate_positive_values(Decimal("0.001"), Decimal("0.01"))
+        assert errors == []
+        
+        # Test high precision values
+        errors = validate_positive_values(Decimal("40.123"), Decimal("65.456"))
+        assert errors == []
+        
+        # Test boundary values
+        errors = validate_positive_values(Decimal("0.000001"), Decimal("0.000001"))
+        assert errors == []
+    
+    def test_string_validation_with_whitespace_variations(self):
+        """Test string validation with various whitespace scenarios."""
+        # Test strings with leading/trailing whitespace
+        with pytest.raises(FuelEntryValidationError):
+            validate_string_fields("  ", "Brand A", "Regular")
+        
+        with pytest.raises(FuelEntryValidationError):
+            validate_string_fields("Station A", "  ", "Regular")
+        
+        with pytest.raises(FuelEntryValidationError):
+            validate_string_fields("Station A", "Brand A", "  ")
+        
+        # Test strings with only tabs and newlines
+        with pytest.raises(FuelEntryValidationError):
+            validate_string_fields("\t\n", "Brand A", "Regular")
+        
+        # Test valid strings with internal whitespace
+        validate_string_fields("Shell Station", "Brand A", "Super Premium")  # Should not raise
+    
+    def test_comprehensive_validation_with_mixed_errors(self, db_session: Session):
+        """Test comprehensive validation with multiple different types of errors."""
+        # Create test user and vehicle
+        user = User(email="test@example.com", password_hash="hash")
+        db_session.add(user)
+        db_session.flush()
+        
+        vehicle = Vehicle(user_id=user.id, name="Test Car")
+        db_session.add(vehicle)
+        db_session.flush()
+        
+        # Create existing entry to trigger odometer validation
+        existing_entry = FuelEntry(
+            user_id=user.id,
+            vehicle_id=vehicle.id,
+            date=date.today() - timedelta(days=5),
+            odometer_reading=10000,
+            station_name="Station A",
+            fuel_brand="Brand A",
+            fuel_grade="Regular",
+            quantity_liters=Decimal("40.0"),
+            total_amount=Decimal("60.00")
+        )
+        db_session.add(existing_entry)
+        db_session.commit()
+        
+        # Test with all possible validation errors
+        future_date = date.today() + timedelta(days=1)
+        
+        errors = validate_fuel_entry_data(
+            session=db_session,
+            vehicle_id=vehicle.id,
+            entry_date=future_date,  # Future date error
+            odometer_reading=9999,   # Odometer too low error
+            station_name="",         # Empty station name error
+            fuel_brand="   ",        # Whitespace-only brand error
+            fuel_grade="",           # Empty grade error
+            quantity_liters=Decimal("-5.0"),  # Negative quantity error
+            total_amount=Decimal("0")          # Zero amount error
+        )
+        
+        # Should have at least 5 different errors
+        assert len(errors) >= 5
+        
+        # Verify expected error types are present
+        error_fields = {error["field"] for error in errors}
+        expected_fields = {
+            "date", "odometer_reading", "station_name", 
+            "quantity_liters", "total_amount"
+        }
+        assert expected_fields.issubset(error_fields)
+        
+        # Check that we have the specific errors we expect
+        error_messages = [error["message"] for error in errors]
+        assert any("cannot be in the future" in msg for msg in error_messages)
+        assert any("must be greater than previous reading" in msg for msg in error_messages)
+        assert any("Station name is required" in msg for msg in error_messages)
+        assert any("Fuel quantity must be greater than zero" in msg for msg in error_messages)
+        assert any("Total amount must be greater than zero" in msg for msg in error_messages)
+    
+    def test_validation_performance_with_many_entries(self, db_session: Session):
+        """Test validation performance with a large number of existing entries."""
+        # Create test user and vehicle
+        user = User(email="test@example.com", password_hash="hash")
+        db_session.add(user)
+        db_session.flush()
+        
+        vehicle = Vehicle(user_id=user.id, name="Test Car")
+        db_session.add(vehicle)
+        db_session.flush()
+        
+        # Create many entries to test query performance
+        entries = []
+        base_date = date.today() - timedelta(days=1000)
+        for i in range(100):
+            entry = FuelEntry(
+                user_id=user.id,
+                vehicle_id=vehicle.id,
+                date=base_date + timedelta(days=i * 10),
+                odometer_reading=10000 + (i * 1000),
+                station_name=f"Station {i}",
+                fuel_brand="Shell",
+                fuel_grade="Regular",
+                quantity_liters=Decimal("40.0"),
+                total_amount=Decimal("60.00")
+            )
+            entries.append(entry)
+        
+        db_session.add_all(entries)
+        db_session.commit()
+        
+        # Test validation with many existing entries - should still work efficiently
+        import time
+        start_time = time.time()
+        
+        validate_odometer_reading(
+            db_session, vehicle.id, 110000, date.today()
+        )
+        
+        end_time = time.time()
+        
+        # Validation should complete quickly even with many entries
+        assert (end_time - start_time) < 1.0  # Should take less than 1 second
