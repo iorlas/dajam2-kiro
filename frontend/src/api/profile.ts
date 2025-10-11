@@ -2,14 +2,13 @@
  * Profile API client functions.
  */
 import { User, UpdateUserProfileRequest } from '../types/user';
-
-const API_BASE_URL = 'http://localhost:8000/api';
+import { API_BASE_URL } from './config';
 
 /**
  * Get current user's profile.
  */
 export async function getProfile(): Promise<User> {
-  const response = await fetch(`${API_BASE_URL}/profile`, {
+  const response = await fetch(`${API_BASE_URL}/profile/`, {
     method: 'GET',
     credentials: 'include',
     headers: {
@@ -29,7 +28,7 @@ export async function getProfile(): Promise<User> {
  * Update current user's profile.
  */
 export async function updateProfile(profileData: UpdateUserProfileRequest): Promise<User> {
-  const response = await fetch(`${API_BASE_URL}/profile`, {
+  const response = await fetch(`${API_BASE_URL}/profile/`, {
     method: 'PUT',
     credentials: 'include',
     headers: {
@@ -50,7 +49,7 @@ export async function updateProfile(profileData: UpdateUserProfileRequest): Prom
  * Delete current user's account.
  */
 export async function deleteProfile(): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/profile`, {
+  const response = await fetch(`${API_BASE_URL}/profile/`, {
     method: 'DELETE',
     credentials: 'include',
     headers: {
@@ -68,7 +67,7 @@ export async function deleteProfile(): Promise<void> {
  * Export user's data.
  */
 export async function exportProfileData(): Promise<any> {
-  const response = await fetch(`${API_BASE_URL}/profile/export`, {
+  const response = await fetch(`${API_BASE_URL}/profile/expor/`, {
     method: 'GET',
     credentials: 'include',
     headers: {

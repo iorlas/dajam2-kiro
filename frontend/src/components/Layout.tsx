@@ -28,6 +28,12 @@ export default function Layout({ children }: LayoutProps) {
                 Vehicles
               </Link>
               <Link 
+                to="/fuel-entries" 
+                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
+              >
+                Fuel Entries
+              </Link>
+              <Link 
                 to="/settings" 
                 className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
               >

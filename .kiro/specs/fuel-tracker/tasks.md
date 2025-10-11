@@ -76,24 +76,24 @@
     - Write integration tests for vehicle CRUD operations
     - _Requirements: 3.1, 3.2, 3.3_
 
-- [ ] 6. Implement fuel entry management
-  - [ ] 6.1 Create fuel entry data validation
+- [x] 6. Implement fuel entry management
+  - [x] 6.1 Create fuel entry data validation
     - Implement odometer validation against previous entries
     - Add validation for positive quantities and amounts
     - Add date validation to prevent future dates
     - _Requirements: 4.2, 4.3, 4.4_
   
-  - [ ] 6.2 Build fuel entry API endpoints
+  - [x] 6.2 Build fuel entry API endpoints
     - Create CRUD endpoints with comprehensive validation
     - Implement filtering, sorting, and pagination
     - _Requirements: 4.1, 4.5, 4.6, 4.8_
   
-  - [ ] 6.3 Create fuel entry form components
+  - [x] 6.3 Create fuel entry form components
     - Build add/edit form with inline validation
     - Add auto-calculation of unit price and validation feedback
     - _Requirements: 4.1, 4.5_
   
-  - [ ] 6.4 Implement fuel entry history view
+  - [x] 6.4 Implement fuel entry history view
     - Create paginated list with sorting and filtering
     - Add search functionality for stations, brands, and grades
     - _Requirements: 4.7, 4.8_

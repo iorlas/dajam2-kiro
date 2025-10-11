@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Settings from './pages/Settings'
 import Vehicles from './pages/Vehicles'
+import { FuelEntries } from './pages/FuelEntries'
 
 function App() {
   return (
@@ -32,11 +33,18 @@ function App() {
                   >
                     Manage Vehicles
                   </a>
+                  <a 
+                    href="/fuel-entries" 
+                    className="inline-block bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                  >
+                    Fuel Entries
+                  </a>
                 </div>
               </div>
             </div>
           } />
           <Route path="/vehicles" element={<Vehicles />} />
+          <Route path="/fuel-entries" element={<FuelEntries />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </Layout>

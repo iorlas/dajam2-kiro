@@ -2,14 +2,13 @@
  * Authentication API client functions.
  */
 import { User, CreateUserRequest, SignInRequest, AuthResponse } from '../types/user';
-
-const API_BASE_URL = 'http://localhost:8000/api';
+import { API_BASE_URL } from './config';
 
 /**
  * Sign up a new user.
  */
 export async function signUp(userData: CreateUserRequest): Promise<AuthResponse> {
-  const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+  const response = await fetch(`${API_BASE_URL}/auth/signup/`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -30,7 +29,7 @@ export async function signUp(userData: CreateUserRequest): Promise<AuthResponse>
  * Sign in a user.
  */
 export async function signIn(credentials: SignInRequest): Promise<AuthResponse> {
-  const response = await fetch(`${API_BASE_URL}/auth/signin`, {
+  const response = await fetch(`${API_BASE_URL}/auth/signin/`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -51,7 +50,7 @@ export async function signIn(credentials: SignInRequest): Promise<AuthResponse> 
  * Sign out the current user.
  */
 export async function signOut(): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/auth/signout`, {
+  const response = await fetch(`${API_BASE_URL}/auth/signout/`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -69,7 +68,7 @@ export async function signOut(): Promise<void> {
  * Get current user information.
  */
 export async function getCurrentUser(): Promise<User> {
-  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+  const response = await fetch(`${API_BASE_URL}/auth/me/`, {
     method: 'GET',
     credentials: 'include',
     headers: {

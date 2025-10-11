@@ -2,14 +2,13 @@
  * Vehicle management API client functions.
  */
 import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../types/vehicle';
-
-const API_BASE_URL = 'http://localhost:8000/api';
+import { API_BASE_URL } from './config';
 
 /**
  * Get all vehicles for the current user.
  */
 export async function getVehicles(): Promise<Vehicle[]> {
-  const response = await fetch(`${API_BASE_URL}/vehicles`, {
+  const response = await fetch(`${API_BASE_URL}/vehicles/`, {
     method: 'GET',
     credentials: 'include',
     headers: {
@@ -29,7 +28,7 @@ export async function getVehicles(): Promise<Vehicle[]> {
  * Get a specific vehicle by ID.
  */
 export async function getVehicle(vehicleId: number): Promise<Vehicle> {
-  const response = await fetch(`${API_BASE_URL}/vehicles/${vehicleId}`, {
+  const response = await fetch(`${API_BASE_URL}/vehicles/${vehicleId}/`, {
     method: 'GET',
     credentials: 'include',
     headers: {
@@ -49,7 +48,7 @@ export async function getVehicle(vehicleId: number): Promise<Vehicle> {
  * Create a new vehicle.
  */
 export async function createVehicle(vehicleData: CreateVehicleRequest): Promise<Vehicle> {
-  const response = await fetch(`${API_BASE_URL}/vehicles`, {
+  const response = await fetch(`${API_BASE_URL}/vehicles/`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -70,7 +69,7 @@ export async function createVehicle(vehicleData: CreateVehicleRequest): Promise<
  * Update an existing vehicle.
  */
 export async function updateVehicle(vehicleId: number, vehicleData: UpdateVehicleRequest): Promise<Vehicle> {
-  const response = await fetch(`${API_BASE_URL}/vehicles/${vehicleId}`, {
+  const response = await fetch(`${API_BASE_URL}/vehicles/${vehicleId}/`, {
     method: 'PUT',
     credentials: 'include',
     headers: {
@@ -91,7 +90,7 @@ export async function updateVehicle(vehicleId: number, vehicleData: UpdateVehicl
  * Delete a vehicle.
  */
 export async function deleteVehicle(vehicleId: number): Promise<{ message: string; deletedFuelEntries: number }> {
-  const response = await fetch(`${API_BASE_URL}/vehicles/${vehicleId}`, {
+  const response = await fetch(`${API_BASE_URL}/vehicles/${vehicleId}/`, {
     method: 'DELETE',
     credentials: 'include',
     headers: {
