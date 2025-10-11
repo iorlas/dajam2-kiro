@@ -1,15 +1,28 @@
 # Product Overview
 
-This is a new project workspace. The specific product details and requirements should be defined as the project develops.
+Local-first application built with ViteJS frontend and FastAPI backend.
 
-## Key Considerations
-- Define clear project goals and success metrics
-- Identify target users and use cases
-- Establish feature priorities and roadmap
-- Consider scalability and performance requirements
+## Core Principles
+- **Local-first** - All data and processing happens locally
+- **Simple & focused** - Clean, intuitive user experience
+- **No external dependencies** - Self-contained application
+- **Calculation-heavy** - All business logic must be thoroughly tested
 
-## Documentation
-- Keep README.md updated with project overview
+## Key Constraints
+- No email functionality
+- No password reset features
+- No user management systems
+- No 3rd party service integrations
+- No deployment requirements (local development only)
+
+## User Experience Focus
+- Prioritize intuitive interfaces
+- Fast, responsive interactions
+- Clear feedback and error states
+- Accessible design patterns
+
+## Documentation Requirements
+- Keep README.md updated with local setup instructions
 - Document API endpoints and data models
-- Maintain changelog for version tracking
-- Include setup and deployment instructions
+- Test coverage for all calculations
+- Clear development workflow documentation

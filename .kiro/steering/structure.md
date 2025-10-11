@@ -1,47 +1,48 @@
 # Project Structure
 
-This workspace follows standard project organization patterns. Structure should be adapted based on the chosen technology stack.
+ViteJS + TailwindCSS frontend with FastAPI backend structure.
 
-## General Principles
-- Keep related files together
-- Separate concerns (business logic, UI, data, tests)
-- Use consistent naming conventions
-- Maintain clear separation between source and build artifacts
-
-## Common Structure Patterns
-
-### Web Applications
+## Project Layout
 ```
-src/
-  components/     # Reusable UI components
-  pages/         # Route-specific components
-  utils/         # Helper functions
-  types/         # Type definitions
-  api/           # API integration
-tests/           # Test files
-public/          # Static assets
-docs/            # Documentation
-```
-
-### Backend Services
-```
-src/
-  controllers/   # Request handlers
-  services/      # Business logic
-  models/        # Data models
-  middleware/    # Request middleware
-  config/        # Configuration
-tests/           # Test files
-migrations/      # Database migrations
+frontend/              # ViteJS application
+  src/
+    components/        # Reusable UI components
+    pages/            # Route-specific components  
+    utils/            # Helper functions
+    types/            # TypeScript type definitions
+    api/              # API client functions
+    styles/           # TailwindCSS customizations
+  public/             # Static assets
+  tests/              # Frontend tests
+  
+backend/              # FastAPI application
+  app/
+    api/              # API route handlers
+    core/             # Business logic and calculations
+    models/           # Data models (SQLAlchemy)
+    database/         # Database connection and migrations
+    tests/            # Backend tests (especially calculations)
+  requirements.txt    # Python dependencies
+  
+docs/                 # Project documentation
+README.md            # Setup and development instructions
 ```
 
-## File Naming
-- Use kebab-case for files and folders
-- Use PascalCase for component files
-- Include file type in name when helpful (user.model.js, auth.service.js)
-- Keep names descriptive but concise
+## File Naming Conventions
+- **Frontend**: Use kebab-case for files, PascalCase for components
+- **Backend**: Use snake_case for Python files and functions
+- **Components**: Descriptive names (UserProfile.tsx, CalculationForm.tsx)
+- **API routes**: RESTful naming (/api/calculations, /api/data)
 
-## Configuration Files
-- Keep config files in project root
-- Use environment-specific configs when needed
-- Document configuration options
+## Code Organization Principles
+- Separate UI components from business logic
+- Keep calculations in testable backend modules
+- Use TypeScript interfaces for API contracts
+- Group related functionality together
+- Maintain clear frontend/backend boundaries
+
+## Database Structure
+- Start with SQLite for development
+- Design for easy PostgreSQL migration
+- Use SQLAlchemy models for database abstraction
+- Keep migrations in version control
