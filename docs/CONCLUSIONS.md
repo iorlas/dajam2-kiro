@@ -50,13 +50,13 @@ Also, Kiro felt too rigid in terms of spec-drived development process, which lim
 Model: Claude Sonnet 4.5
 Total: 100 USD a month license 
 
-This was a second priority. Overall result was nice, yet it got stuck with a few high time consuming issues: dependencies with psycopg2 vs 3, and pydantic models definitions (recursive references). It tool 2 hours to fix it up (in and out, with some breaks). After 2 hours, it continued to work successfuly, yet requested confirmations often. Also, it ate too much context window which required compacting, so it is better to granulate every session beyond phase - down to a smaller group of tasks
+This was a second priority. Overall result was nice, yet it got stuck with a few high time consuming issues: dependencies with psycopg2 vs 3, and pydantic models definitions (recursive references). It tool 2 hours to fix it up (in and out, with some breaks). After 2 hours, it continued to work successfuly, yet requested confirmations often. Also, it ate too much context window which required compacting, so it is better to granulate every session beyond phase - down to a smaller group of tasks.
 
 # Lessons Learned
 
-- Overall, SpecKit felt like understoon requirements more precise than Kiro, yet struggled with implementation details, making some complex decisions, missing some linkage between pages, some functions. A few critical issues with dependencies, recursive type resolution, and unending stops to confirm the continuation.
-
 - In this experiment, Kiro has been both faster and more precise, being able to deliver all of the features with minimal guidance. Spec-kit + CC required way more back and forth in the chat to resolve errors
+
+- Every rollback and reimplementation with better specs gave better result than just improvement over the code - in 100% cases. It is ideomatic in spec-driven development.
 
 - Some of the common errors we observed were components being implemented but not linked into the original application, some issues with routing (both specifying routes for backend and using correct URL for backend-frontend communication), as well as some features being forgotten (mostly specific to Spec-kit - e.g. deleting data). We consider to merge-in other novel agentic memory approaches to improve it.
 
