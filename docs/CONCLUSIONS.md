@@ -19,6 +19,8 @@ And many other systems and approaches.
 
 Team decided to settle on a novel spec-driven approach using best performers so far based on real production experience of experts (Denis and Dmitry).
 
+Yet, for expolration testing an additional tool was used - PlaywrightMCP led by respective agent to perform exploration and gap analysis based on tasks and requirements.
+
 Start time: 11:00 Istanbul time
 Environment: Greenfield
 Stack: Python + FastAPI for backend; Vite + ReactJS + TailwindCSS for UI.
@@ -68,6 +70,8 @@ This was a second priority. Overall result was nice, yet it got stuck with a few
 
 - Control context window: SpecKit requires to split agent sessions further by reducing each task scope, while Kiro has large window and performed suspiciouly well with - it seems that they have provided larger window with their models. A large potential to use Claude Code Agents to improve SpecKit context window issue.
 
+- PlaywrightMCP exploration testing also underperformed with gap analysis and acceptance testing. It was expected - since such MCP has issues with actual "vision" of what is going on.
+
 # Ways to improve
 
 In order to fix the errors, we would consider doing the following steps next time:
@@ -77,3 +81,4 @@ In order to fix the errors, we would consider doing the following steps next tim
 - For now, with small errors, it can be faster to unblock the agent by fixing the error yourself than reprompting.
 - If the task is incorrect, reverting and changing the spec should be considered as opposed to making the agent fix bugs.
 - Use DevContainers or other sandboxed environment to ensure correct versions of other dependencies and simplify compatibility resolutions
+- Don't rush - it makes more sense to do rollbacks (which is ideomatic in Spec-driven development) and adjusting specs/steering docs instead of improving the result
