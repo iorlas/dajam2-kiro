@@ -19,46 +19,46 @@
     - Test various update scenarios (single field, multiple fields, no changes)
     - _Requirements: 1.1, 1.4, 2.2, 2.3_
 
-- [-] 2. Migrate from SQLite to PostgreSQL
-  - [ ] 2.1 Set up PostgreSQL database configuration
-    - Install PostgreSQL dependencies in backend requirements
-    - Update database connection configuration for PostgreSQL
+- [x] 2. Migrate from SQLite to PostgreSQL
+  - [x] 2.1 Set up PostgreSQL database configuration
+    - Install psycopg3 dependency in backend requirements
+    - Update database connection configuration to support both SQLite (tests) and PostgreSQL (docker-compose)
     - Create environment variables for PostgreSQL connection
     - _Requirements: 4.1, 4.3_
 
-  - [ ] 2.2 Create data migration script
+  - [x] 2.2 Create data migration script
     - Write script to export all data from existing SQLite database
     - Create PostgreSQL database schema using existing SQLAlchemy models
     - Import exported data into PostgreSQL with data integrity validation
     - _Requirements: 4.2, 4.3_
 
-  - [ ] 2.3 Update application configuration
-    - Modify database connection settings to use PostgreSQL
-    - Update Docker configuration if applicable
-    - Test application functionality with PostgreSQL backend
+  - [x] 2.3 Update Docker Compose configuration
+    - Add PostgreSQL service to docker-compose.yml
+    - Configure environment variables for PostgreSQL connection
+    - Test application functionality with PostgreSQL backend via Docker Compose
     - _Requirements: 4.1, 4.3, 4.4_
 
-- [ ] 3. Add legal compliance pages
-  - [ ] 3.1 Create Terms of Service and Privacy Policy components
+- [x] 3. Add legal compliance pages
+  - [x] 3.1 Create Terms of Service and Privacy Policy components
     - Create TermsOfService component with template content
     - Create PrivacyPolicy component with template content
     - Ensure pages are accessible and properly structured
     - _Requirements: 5.1, 5.4_
 
-  - [ ] 3.2 Add routing and navigation
+  - [x] 3.2 Add routing and navigation
     - Add routes for `/terms-of-service` and `/privacy-policy`
     - Update footer component to include links to legal pages
     - Ensure legal page links are visible on all pages
     - _Requirements: 5.2, 5.3_
 
-- [ ] 4. Improve dashboard period selection
-  - [ ] 4.1 Enhance PeriodSelector component
+- [x] 4. Improve dashboard period selection
+  - [x] 4.1 Enhance PeriodSelector component
     - Add quick toggle buttons for 30 days, 90 days, Year-to-Date
     - Implement custom date range selection
     - Set default period to last 30 days
     - _Requirements: 6.1, 6.2, 6.4_
 
-  - [ ] 4.2 Update dashboard integration
+  - [x] 4.2 Update dashboard integration
     - Integrate enhanced period selector into dashboard
     - Ensure statistics update immediately when period changes
     - Test all period options with dashboard data

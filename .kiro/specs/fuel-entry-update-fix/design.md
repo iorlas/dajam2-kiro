@@ -37,6 +37,8 @@ Implement a change tracking mechanism that:
 2. Compares current form values with original values on submission
 3. Creates a payload containing only the fields that have actually changed
 4. Sends the minimal update payload to the backend
+5. Handles graceful no-change scenarios without unnecessary API calls
+6. Maintains proper TypeScript typing for API contract consistency
 
 ## Components and Interfaces
 
@@ -48,8 +50,15 @@ Implement a change tracking mechanism that:
 
 #### New Utility Functions
 ```typescript
-function detectFormChanges(original: FuelEntry, current: FormData): FuelEntryUpdate
+function detectFormChanges(original: FuelEntry, current: FormData): FuelEntryUpdate | null
+function hasFormChanges(original: FuelEntry, current: FormData): boolean
 ```
+
+#### Design Rationale
+- **Change Detection**: Only modified fields are sent to maintain API contract compliance
+- **Type Safety**: Utility functions ensure proper TypeScript typing between frontend and backend
+- **Performance**: Reduced payload size and unnecessary API calls when no changes are made
+- **User Experience**: Graceful handling of no-change submissions maintains familiar form patterns
 
 ### 2. PostgreSQL Migration
 
@@ -72,7 +81,13 @@ function detectFormChanges(original: FuelEntry, current: FormData): FuelEntryUpd
 
 #### Routing
 - **New Routes**: `/terms-of-service` and `/privacy-policy`
-- **Navigation**: Footer links to legal pages
+- **Navigation**: Footer links to legal pages accessible from all application pages
+
+#### Design Rationale
+- **Legal Compliance**: Provides basic legal framework that can be customized for business needs
+- **Accessibility**: Static pages ensure fast loading and screen reader compatibility
+- **User Access**: Footer placement ensures legal pages are always accessible regardless of current page
+- **Template Content**: Basic template allows for easy customization without requiring legal expertise initially
 
 ### 4. Dashboard Period Selection
 
@@ -82,10 +97,16 @@ function detectFormChanges(original: FuelEntry, current: FormData): FuelEntryUpd
 - **Statistics API**: Support for period-based data filtering
 
 #### Period Options
-- **30 Days** (default)
+- **30 Days** (default on dashboard load)
 - **90 Days**
 - **Year-to-Date**
-- **Custom Date Range**
+- **Custom Date Range** (with date picker interface)
+
+#### Design Rationale
+- **Sensible Defaults**: 30-day default provides immediate value without overwhelming users
+- **Quick Access**: Toggle buttons allow rapid switching between common time periods
+- **Flexibility**: Custom date range supports specific analysis needs
+- **Immediate Feedback**: Dashboard updates instantly when period selection changes
 
 ## Data Models
 
@@ -107,7 +128,20 @@ interface FormState {
 ```python
 # PostgreSQL connection configuration
 DATABASE_URL = "postgresql://user:password@localhost:5432/fuel_tracker"
+
+# Environment variables for configuration
+POSTGRES_HOST = "localhost"
+POSTGRES_PORT = "5432"
+POSTGRES_DB = "fuel_tracker"
+POSTGRES_USER = "fuel_user"
+POSTGRES_PASSWORD = "secure_password"
 ```
+
+#### Design Rationale
+- **Local-First**: PostgreSQL runs locally to maintain the application's local-first principle
+- **Concurrent Access**: PostgreSQL handles multiple concurrent users better than SQLite
+- **Data Integrity**: Better support for referential integrity and ACID transactions
+- **Performance**: Optimized for larger datasets and complex queries as the application grows
 
 #### Migration Data Structure
 ```python

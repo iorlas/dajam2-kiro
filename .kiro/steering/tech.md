@@ -1,50 +1,96 @@
-# Technology Stack
+---
+inclusion: always
+---
 
-## Frontend
-- **ViteJS** - Build tool and development server
-- **TailwindCSS** - Utility-first CSS framework
-- **TypeScript** - Type safety and better developer experience
+# Technology Stack & Development Guidelines
 
-## Backend
-- **Python** - Programming language
-- **FastAPI** - Modern, fast web framework for building APIs
-- **SQLite** - Initial database (migrate to PostgreSQL later)
-- **PostgreSQL** - Production database (future migration)
+## Core Technologies
 
-## Architecture Principles
-- **Local-first** - No 3rd party service integrations
-- **Simple code** - Prioritize readability and maintainability
-- **UX-focused** - Care about user experience
-- **Test calculations** - All business logic must have tests
-- **No deployment** - Application runs locally
+### Frontend Stack
+- **ViteJS** - Build tool and development server (use `npm run dev` for development)
+- **TailwindCSS** - Utility-first CSS framework (prefer utility classes over custom CSS)
+- **TypeScript** - Mandatory for type safety (always define interfaces for API responses)
+- **React** - Component-based UI library
 
-## Excluded Features
-- Email sending
-- Password resets
+### Backend Stack
+- **Python 3.11+** - Programming language
+- **FastAPI** - Web framework for APIs (use async/await patterns)
+- **SQLAlchemy** - ORM for database operations
+- **SQLite** - Development and testing database
+- **PostgreSQL** - Production database (via Docker Compose with psycopg3)
+- **Alembic** - Database migrations
+
+## Architecture Rules
+
+### Code Organization
+- **Separation of concerns** - Keep business logic in `backend/app/core/`
+- **API-first design** - All frontend data comes through REST endpoints
+- **Type safety** - Use TypeScript interfaces that match Python Pydantic models
+- **Local-first** - No external API calls or 3rd party services
+
+### Testing Requirements
+- **All calculations must have tests** - Use pytest for backend, focus on `core/` modules
+- **Test with SQLite** - Tests should not require PostgreSQL
+- **Coverage targets** - Aim for >90% coverage on business logic
+
+### Database Patterns
+- Use SQLAlchemy models in `backend/app/models/`
+- Create migrations with Alembic for schema changes
+- Design for both SQLite (dev/test) and PostgreSQL (production)
+
+## Forbidden Features
+- Email sending capabilities
+- Password reset functionality  
 - User management systems
-- 3rd party integrations (ask before adding any)
+- External API integrations
+- Deployment configurations
 
-## Common Build Commands
+## Development Commands
 
-### Frontend (ViteJS)
+### Frontend (from `frontend/` directory)
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
-npm run lint         # Run ESLint
-npm run type-check   # TypeScript type checking
+npm run dev          # Development server (http://localhost:5173)
+npm run build        # Production build
+npm run type-check   # TypeScript validation
+npm run lint         # ESLint checking
 ```
 
-### Backend (FastAPI)
+### Backend (from `backend/` directory)
 ```bash
-uvicorn main:app --reload    # Start development server
-python -m pytest            # Run tests
-python -m pytest --cov      # Run tests with coverage
-pip install -r requirements.txt  # Install dependencies
+uvicorn main:app --reload --host 0.0.0.0 --port 8000  # Development server
+python -m pytest --cov=app                            # Run tests with coverage
+alembic upgrade head                                   # Apply database migrations
 ```
 
-## Dependencies Management
-- Frontend: Use package.json and package-lock.json
-- Backend: Use requirements.txt and virtual environments
-- Keep dependencies minimal and well-justified
-- Regular security updates
+### Full Stack (from project root)
+```bash
+docker-compose up -d  # Start PostgreSQL and services
+```
+
+## Code Style Guidelines
+
+### Python (Backend)
+- Use `snake_case` for functions, variables, and file names
+- Use `PascalCase` for class names
+- Follow PEP 8 formatting
+- Use type hints for all function parameters and returns
+- Prefer async/await for I/O operations
+
+### TypeScript (Frontend)
+- Use `camelCase` for variables and functions
+- Use `PascalCase` for components and interfaces
+- Use `kebab-case` for file names
+- Define strict interfaces for all API data
+- Prefer functional components with hooks
+
+### File Naming
+- Frontend components: `ComponentName.tsx`
+- Backend modules: `module_name.py`
+- API routes: `/api/resource-name`
+- Test files: `test_module_name.py`
+
+## Dependency Management
+- **Frontend**: Lock versions in `package-lock.json`, keep dependencies minimal
+- **Backend**: Pin versions in `requirements.txt`, use virtual environments
+- **Security**: Regular dependency updates, avoid packages with known vulnerabilities
+- **Justification**: Every dependency must solve a specific problem

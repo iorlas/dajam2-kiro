@@ -13,6 +13,8 @@ const BrandComparison = lazy(() => import('./pages/BrandComparison'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Vehicles = lazy(() => import('./pages/Vehicles'))
 const FuelEntries = lazy(() => import('./pages/FuelEntries').then(module => ({ default: module.FuelEntries })))
+const TermsOfService = lazy(() => import('./pages/TermsOfService'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 
 // Loading component for lazy-loaded routes
 function PageLoader() {
@@ -97,6 +99,16 @@ function AppRoutes() {
                 <Settings />
               </ProtectedRoute>
             } 
+          />
+          
+          {/* Legal pages - accessible to all users */}
+          <Route 
+            path="/terms-of-service" 
+            element={<TermsOfService />} 
+          />
+          <Route 
+            path="/privacy-policy" 
+            element={<PrivacyPolicy />} 
           />
           
           {/* Catch-all route */}

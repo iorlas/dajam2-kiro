@@ -1,6 +1,21 @@
-version: '3.8'
-
 services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fuel_tracker
+      POSTGRES_USER: fuel_user
+      POSTGRES_PASSWORD: secure_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fuel_user -d fuel_tracker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   frontend:
     build:
       context: ./frontend
@@ -23,11 +38,20 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
-      - ./backend/fuel_tracker.db:/app/fuel_tracker.db
     environment:
-      - DATABASE_URL=sqlite:///./fuel_tracker.db
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=fuel_tracker
+      - POSTGRES_USER=fuel_user
+      - POSTGRES_PASSWORD=secure_password
       - PYTHONPATH=/app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   node_modules:
+  postgres_data:
