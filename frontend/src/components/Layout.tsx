@@ -1,7 +1,6 @@
 import { ReactNode, useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { signOut } from '../api/auth'
 
 interface LayoutProps {
   children: ReactNode
@@ -63,13 +62,11 @@ export default function Layout({ children }: LayoutProps) {
 
   const handleSignOut = async () => {
     try {
-      await signOut()
-      logout()
+      await logout()
       setShowUserMenu(false)
     } catch (error) {
       console.error('Sign out failed:', error)
-      // Still logout locally even if server request fails
-      logout()
+      setShowUserMenu(false)
     }
   }
 

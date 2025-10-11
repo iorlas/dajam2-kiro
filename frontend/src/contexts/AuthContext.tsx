@@ -1,7 +1,7 @@
 /**
  * Authentication context for managing user state across the application.
  */
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User } from '../types/user';
 import { getCurrentUser } from '../api/auth';
 import { isAuthError } from '../api/client';
@@ -11,8 +11,9 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (user: User) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  handleAuthError: (error: unknown) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -31,9 +32,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(user);
   };
 
-  const logout = () => {
-    setUser(null);
-    // Clear any stored session data if needed
+  const logout = async () => {
+    try {
+      // Call the API to invalidate the session on the server
+      const { signOut } = await import('../api/auth');
+      await signOut();
+    } catch (error) {
+      // Log error but don't prevent local logout
+      console.error('Server logout failed:', error);
+    } finally {
+      // Always clear local user state
+      setUser(null);
+    }
   };
 
   const refreshUser = async () => {
@@ -47,6 +57,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Don't clear user on network errors, etc.
         console.error('Failed to refresh user:', error);
       }
+    }
+  };
+
+  const handleAuthError = (error: unknown) => {
+    if (isAuthError(error)) {
+      console.log('Authentication error detected, logging out user');
+      setUser(null);
     }
   };
 
@@ -77,6 +94,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         login,
         logout,
         refreshUser,
+        handleAuthError,
       }}
     >
       {children}

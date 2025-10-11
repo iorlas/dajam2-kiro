@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ErrorProvider, ErrorDisplay } from './components/ErrorProvider'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -27,18 +27,19 @@ function AppRoutes() {
     <Layout>
       <ErrorDisplay />
       <Routes>
+        {/* Public routes */}
         <Route 
           path="/" 
           element={
             isAuthenticated ? (
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
+              <Navigate to="/dashboard" replace />
             ) : (
               <Landing />
             )
           } 
         />
+        
+        {/* Protected routes */}
         <Route 
           path="/dashboard" 
           element={
@@ -77,6 +78,18 @@ function AppRoutes() {
             <ProtectedRoute>
               <Settings />
             </ProtectedRoute>
+          } 
+        />
+        
+        {/* Catch-all route */}
+        <Route 
+          path="*" 
+          element={
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Navigate to="/" replace />
+            )
           } 
         />
       </Routes>

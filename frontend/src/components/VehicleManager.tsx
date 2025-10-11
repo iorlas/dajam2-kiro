@@ -6,6 +6,7 @@ import { Vehicle, CreateVehicleRequest, UpdateVehicleRequest } from '../types/ve
 import { getVehicles, createVehicle, updateVehicle, deleteVehicle } from '../api/vehicles';
 import VehicleForm from './VehicleForm';
 import ConfirmDialog from './ConfirmDialog';
+import useAuthErrorHandler from '../hooks/useAuthErrorHandler';
 
 const VehicleManager: React.FC = () => {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -14,6 +15,7 @@ const VehicleManager: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [formLoading, setFormLoading] = useState(false);
+  const handleAuthError = useAuthErrorHandler();
   
   // Delete confirmation state
   const [deleteConfirm, setDeleteConfirm] = useState<{
@@ -37,7 +39,9 @@ const VehicleManager: React.FC = () => {
       const vehicleList = await getVehicles();
       setVehicles(vehicleList);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load vehicles');
+      if (!handleAuthError(err)) {
+        setError(err instanceof Error ? err.message : 'Failed to load vehicles');
+      }
     } finally {
       setLoading(false);
     }
@@ -71,7 +75,9 @@ const VehicleManager: React.FC = () => {
       setShowForm(false);
       setEditingVehicle(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save vehicle');
+      if (!handleAuthError(err)) {
+        setError(err instanceof Error ? err.message : 'Failed to save vehicle');
+      }
     } finally {
       setFormLoading(false);
     }
@@ -111,7 +117,9 @@ const VehicleManager: React.FC = () => {
 
       setDeleteConfirm({ isOpen: false, vehicle: null, loading: false });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete vehicle');
+      if (!handleAuthError(err)) {
+        setError(err instanceof Error ? err.message : 'Failed to delete vehicle');
+      }
       setDeleteConfirm(prev => ({ ...prev, loading: false }));
     }
   };
