@@ -1,0 +1,44 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="300" fill="#f8fafc"/>
+  
+  <!-- Header -->
+  <rect x="0" y="0" width="400" height="50" fill="#1f2937"/>
+  <text x="20" y="30" fill="white" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Dashboard</text>
+  
+  <!-- Stats Cards -->
+  <rect x="20" y="60" width="85" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="6"/>
+  <text x="25" y="80" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Total Spend</text>
+  <text x="25" y="100" fill="#1f2937" font-family="Arial, sans-serif" font-size="16" font-weight="bold">$127.50</text>
+  
+  <rect x="115" y="60" width="85" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="6"/>
+  <text x="120" y="80" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Avg L/100km</text>
+  <text x="120" y="100" fill="#1f2937" font-family="Arial, sans-serif" font-size="16" font-weight="bold">7.2</text>
+  
+  <rect x="210" y="60" width="85" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="6"/>
+  <text x="215" y="80" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Fill-ups</text>
+  <text x="215" y="100" fill="#1f2937" font-family="Arial, sans-serif" font-size="16" font-weight="bold">8</text>
+  
+  <rect x="305" y="60" width="85" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="6"/>
+  <text x="310" y="80" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Savings</text>
+  <text x="310" y="100" fill="#10b981" font-family="Arial, sans-serif" font-size="16" font-weight="bold">$47.50</text>
+  
+  <!-- Chart Container -->
+  <rect x="20" y="140" width="360" height="140" fill="white" stroke="#e5e7eb" stroke-width="1" rx="6"/>
+  <text x="30" y="160" fill="#374151" font-family="Arial, sans-serif" font-size="12" font-weight="600">Fuel Efficiency Over Time</text>
+  
+  <!-- Chart Line -->
+  <polyline points="40,240 80,220 120,210 160,200 200,195 240,190 280,185 320,180 360,175" 
+            fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Chart Points -->
+  <circle cx="40" cy="240" r="3" fill="#10b981"/>
+  <circle cx="120" cy="210" r="3" fill="#10b981"/>
+  <circle cx="200" cy="195" r="3" fill="#10b981"/>
+  <circle cx="280" cy="185" r="3" fill="#10b981"/>
+  <circle cx="360" cy="175" r="3" fill="#10b981"/>
+  
+  <!-- Trend Arrow -->
+  <path d="M340 165 L350 155 L350 170 Z" fill="#10b981"/>
+  <text x="315" y="150" fill="#10b981" font-family="Arial, sans-serif" font-size="10" font-weight="600">↗ Improving</text>
+</svg>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { FuelEntry, FuelEntryCreate, FuelEntryUpdate } from '../api/fuel-entries';
 import { Vehicle } from '../types/vehicle';
+import { detectFormChanges, FuelEntryFormData } from '../utils/changeDetection';
+import { ApiClientError, isValidationError } from '../api/client';
 
 interface FuelEntryFormProps {
   vehicles: Vehicle[];
@@ -11,7 +13,7 @@ interface FuelEntryFormProps {
 }
 
 export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading = false }: FuelEntryFormProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FuelEntryFormData>({
     vehicle_id: entry?.vehicle_id || (vehicles[0]?.id || 0),
     date: entry?.date || new Date().toISOString().split('T')[0],
     odometer_reading: entry?.odometer_reading || 0,
@@ -23,9 +25,18 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
     notes: entry?.notes || '',
   });
 
+  // Store original entry data for change detection
+  const [originalEntry, setOriginalEntry] = useState<FuelEntry | null>(entry || null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [unitPrice, setUnitPrice] = useState<string>('');
+
+  // Update original entry when entry prop changes (for edit mode)
+  useEffect(() => {
+    if (entry) {
+      setOriginalEntry(entry);
+    }
+  }, [entry]);
 
   // Calculate unit price when quantity or total amount changes
   useEffect(() => {
@@ -118,42 +129,106 @@ export function FuelEntryForm({ vehicles, entry, onSubmit, onCancel, isLoading =
       // Clear any previous server errors
       setServerErrors({});
       
-      const submitData = {
-        ...formData,
-        vehicle_id: Number(formData.vehicle_id),
-        odometer_reading: Number(formData.odometer_reading),
-        quantity_liters: formData.quantity_liters,
-        total_amount: formData.total_amount,
-        notes: formData.notes || undefined,
-      };
+      let submitData: FuelEntryCreate | FuelEntryUpdate;
+
+      if (originalEntry) {
+        // Edit mode: detect changes and send only modified fields
+        const changes = detectFormChanges(originalEntry, formData);
+        
+        // If no changes detected, don't submit
+        if (Object.keys(changes).length === 0) {
+          // Optionally show a message that no changes were made
+          console.log('No changes detected, skipping update');
+          onCancel(); // Close the form since no changes were made
+          return;
+        }
+        
+        submitData = changes;
+      } else {
+        // Create mode: send all required fields
+        submitData = {
+          vehicle_id: Number(formData.vehicle_id),
+          date: formData.date,
+          odometer_reading: Number(formData.odometer_reading),
+          station_name: formData.station_name,
+          fuel_brand: formData.fuel_brand,
+          fuel_grade: formData.fuel_grade,
+          quantity_liters: formData.quantity_liters,
+          total_amount: formData.total_amount,
+          notes: formData.notes || undefined,
+        };
+      }
 
       await onSubmit(submitData);
     } catch (error) {
       console.error('Form submission error:', error);
       
       // Parse server validation errors
-      if (error instanceof Error) {
-        // Check if this is a validation error with structured data
-        if ((error as any).validationErrors) {
-          const validationErrors = (error as any).validationErrors;
-          const newServerErrors: Record<string, string> = {};
-          
-          validationErrors.forEach((err: any) => {
-            if (err.field && err.message) {
-              newServerErrors[err.field] = err.message;
+      if (error instanceof ApiClientError && isValidationError(error)) {
+        const validationErrors = error.apiError.details?.errors || [];
+        const newServerErrors: Record<string, string> = {};
+        
+        validationErrors.forEach((err: any) => {
+          if (err.field && err.message) {
+            // Map API field names to form field names
+            let fieldName = err.field;
+            
+            // Handle nested field names like "body -> date" -> "date"
+            if (fieldName.includes(' -> ')) {
+              fieldName = fieldName.split(' -> ').pop() || fieldName;
             }
-          });
-          
-          setServerErrors(newServerErrors);
-        } else {
-          // Generic error handling
-          setServerErrors({ general: error.message });
-        }
+            
+            // Provide user-friendly error messages
+            let userMessage = err.message;
+            
+            // Map technical error messages to user-friendly ones
+            switch (err.message) {
+              case 'Input should be None':
+                if (fieldName === 'date') {
+                  userMessage = 'Please select a valid date';
+                } else {
+                  userMessage = 'This field should be empty';
+                }
+                break;
+              case 'Field required':
+                userMessage = 'This field is required';
+                break;
+              case 'Input should be a valid number':
+                userMessage = 'Please enter a valid number';
+                break;
+              case 'Input should be a valid decimal':
+                userMessage = 'Please enter a valid decimal number';
+                break;
+              case 'String should have at most 100 characters':
+                userMessage = 'Maximum 100 characters allowed';
+                break;
+              case 'String should have at most 50 characters':
+                userMessage = 'Maximum 50 characters allowed';
+                break;
+              case 'String should have at most 30 characters':
+                userMessage = 'Maximum 30 characters allowed';
+                break;
+              case 'String should have at most 1000 characters':
+                userMessage = 'Maximum 1000 characters allowed';
+                break;
+              default:
+                // Keep the original message if we don't have a mapping
+                userMessage = err.message;
+            }
+            
+            newServerErrors[fieldName] = userMessage;
+          }
+        });
+        
+        setServerErrors(newServerErrors);
+      } else {
+        // Generic error handling for non-validation errors
+        setServerErrors({ general: error instanceof Error ? error.message : 'An unexpected error occurred' });
       }
     }
   };
 
-  const selectedVehicle = vehicles.find(v => v.id === Number(formData.vehicle_id));
+
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">

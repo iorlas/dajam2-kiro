@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import performance optimizations */
+@import './performance.css';
+
+/* Import animation utilities */
+@import './animations.css';
+
 /* Accessibility improvements */
 @layer base {
   /* Ensure focus is visible for keyboard navigation */

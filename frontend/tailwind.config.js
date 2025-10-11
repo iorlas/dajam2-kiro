@@ -176,6 +176,18 @@ export default {
       backdropBlur: {
         'xs': '2px',
       },
+      // Performance optimizations for mobile
+      willChange: {
+        'transform-opacity': 'transform, opacity',
+        'scroll': 'scroll-position',
+      },
+      // Touch-friendly sizing
+      minHeight: {
+        'touch': '44px', // Minimum touch target size
+      },
+      minWidth: {
+        'touch': '44px', // Minimum touch target size
+      },
     },
   },
   plugins: [],

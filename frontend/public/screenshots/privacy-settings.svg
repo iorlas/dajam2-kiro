@@ -1,0 +1,38 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="300" fill="#f8fafc"/>
+  
+  <!-- Header -->
+  <rect x="0" y="0" width="400" height="50" fill="#1f2937"/>
+  <text x="20" y="30" fill="white" font-family="Arial, sans-serif" font-size="16" font-weight="bold">Privacy & Data Control</text>
+  
+  <!-- Local Storage Card -->
+  <rect x="20" y="60" width="360" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="8"/>
+  <circle cx="50" cy="90" r="15" fill="#10b981"/>
+  <text x="47" y="95" fill="white" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">🔒</text>
+  <text x="80" y="85" fill="#374151" font-family="Arial, sans-serif" font-size="14" font-weight="600">Local-First Storage</text>
+  <text x="80" y="105" fill="#6b7280" font-family="Arial, sans-serif" font-size="12">All data stored locally on your device</text>
+  
+  <!-- No Cloud Card -->
+  <rect x="20" y="140" width="360" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="8"/>
+  <circle cx="50" cy="170" r="15" fill="#10b981"/>
+  <text x="47" y="175" fill="white" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">🚫</text>
+  <text x="80" y="165" fill="#374151" font-family="Arial, sans-serif" font-size="14" font-weight="600">No Cloud Sync</text>
+  <text x="80" y="185" fill="#6b7280" font-family="Arial, sans-serif" font-size="12">Your data never leaves your computer</text>
+  
+  <!-- Offline Mode Card -->
+  <rect x="20" y="220" width="170" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="8"/>
+  <circle cx="45" cy="245" r="12" fill="#10b981"/>
+  <text x="42" y="250" fill="white" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">📱</text>
+  <text x="70" y="240" fill="#374151" font-family="Arial, sans-serif" font-size="12" font-weight="600">Works Offline</text>
+  <text x="70" y="255" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">No internet required</text>
+  <text x="70" y="270" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Full functionality</text>
+  
+  <!-- Data Control Card -->
+  <rect x="210" y="220" width="170" height="60" fill="white" stroke="#e5e7eb" stroke-width="1" rx="8"/>
+  <circle cx="235" cy="245" r="12" fill="#10b981"/>
+  <text x="232" y="250" fill="white" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">👤</text>
+  <text x="260" y="240" fill="#374151" font-family="Arial, sans-serif" font-size="12" font-weight="600">You Own Your Data</text>
+  <text x="260" y="255" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Export anytime</text>
+  <text x="260" y="270" fill="#6b7280" font-family="Arial, sans-serif" font-size="10">Complete control</text>
+</svg>

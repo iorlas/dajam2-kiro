@@ -7,13 +7,13 @@ This module provides CRUD operations for fuel entries with:
 - Sorting by date, odometer, station, brand, grade
 - Pagination for large datasets
 """
-from datetime import date, datetime
+from datetime import date as Date, datetime
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_, or_, desc, asc
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from ..database.connection import get_db
 from .auth import get_current_user
@@ -39,7 +39,7 @@ def require_authenticated_user(request: Request, db: Session = Depends(get_db)) 
 class FuelEntryCreate(BaseModel):
     """Request model for creating a fuel entry."""
     vehicle_id: int
-    date: date
+    date: Date
     odometer_reading: int = Field(gt=0, description="Odometer reading must be positive")
     station_name: str = Field(min_length=1, max_length=100, description="Station name is required")
     fuel_brand: str = Field(min_length=1, max_length=50, description="Fuel brand is required")
@@ -48,22 +48,22 @@ class FuelEntryCreate(BaseModel):
     total_amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2, description="Total amount must be positive")
     notes: Optional[str] = Field(None, max_length=1000, description="Optional notes")
 
-    @validator('date')
+    @field_validator('date')
+    @classmethod
     def validate_date_not_future(cls, v):
-        if v > date.today():
+        if v > Date.today():
             raise ValueError('Entry date cannot be in the future')
         return v
 
-    class Config:
-        json_encoders = {
-            Decimal: str
-        }
+    model_config = ConfigDict(
+        json_encoders={Decimal: str}
+    )
 
 
 class FuelEntryUpdate(BaseModel):
     """Request model for updating a fuel entry."""
     vehicle_id: Optional[int] = None
-    date: Optional[date] = None
+    date: Optional[Date] = Field(None)
     odometer_reading: Optional[int] = Field(None, gt=0, description="Odometer reading must be positive")
     station_name: Optional[str] = Field(None, min_length=1, max_length=100)
     fuel_brand: Optional[str] = Field(None, min_length=1, max_length=50)
@@ -72,16 +72,16 @@ class FuelEntryUpdate(BaseModel):
     total_amount: Optional[Decimal] = Field(None, gt=0, max_digits=10, decimal_places=2)
     notes: Optional[str] = Field(None, max_length=1000)
 
-    @validator('date')
+    @field_validator('date')
+    @classmethod
     def validate_date_not_future(cls, v):
-        if v and v > date.today():
+        if v and v > Date.today():
             raise ValueError('Entry date cannot be in the future')
         return v
 
-    class Config:
-        json_encoders = {
-            Decimal: str
-        }
+    model_config = ConfigDict(
+        json_encoders={Decimal: str}
+    )
 
 
 class FuelEntryResponse(BaseModel):
@@ -89,7 +89,7 @@ class FuelEntryResponse(BaseModel):
     id: int
     vehicle_id: int
     vehicle_name: str
-    date: date
+    date: Date
     odometer_reading: int
     station_name: str
     fuel_brand: str
@@ -109,11 +109,10 @@ class FuelEntryResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
-        json_encoders = {
-            Decimal: str
-        }
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_encoders={Decimal: str}
+    )
 
 
 class FuelEntryListResponse(BaseModel):
@@ -176,7 +175,7 @@ def build_fuel_entry_response(entry: FuelEntry, metrics: Dict[str, Any], unit_sy
     )
 
 
-def get_previous_entry(session: Session, user_id: int, vehicle_id: int, entry_date: date, exclude_id: Optional[int] = None) -> Optional[FuelEntry]:
+def get_previous_entry(session: Session, user_id: int, vehicle_id: int, entry_date: Date, exclude_id: Optional[int] = None) -> Optional[FuelEntry]:
     """
     Get the previous fuel entry for a vehicle before the given date.
     
@@ -261,8 +260,8 @@ def list_fuel_entries(
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(25, ge=1, le=100, description="Items per page"),
     vehicle_id: Optional[int] = Query(None, description="Filter by vehicle ID"),
-    date_from: Optional[date] = Query(None, description="Filter entries from this date"),
-    date_to: Optional[date] = Query(None, description="Filter entries to this date"),
+    date_from: Optional[Date] = Query(None, description="Filter entries from this date"),
+    date_to: Optional[Date] = Query(None, description="Filter entries to this date"),
     station_name: Optional[str] = Query(None, description="Filter by station name (partial match)"),
     fuel_brand: Optional[str] = Query(None, description="Filter by fuel brand (partial match)"),
     fuel_grade: Optional[str] = Query(None, description="Filter by fuel grade (partial match)"),
