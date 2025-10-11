@@ -1,6 +1,21 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.api import auth, vehicles, fuel_entries, statistics, profile
+from app.core.exceptions import FuelTrackerException
+from app.core.error_handlers import (
+    fuel_tracker_exception_handler,
+    http_exception_handler,
+    validation_exception_handler,
+    sqlalchemy_exception_handler,
+    generic_exception_handler
+)
+from app.core.logging_config import setup_logging
+
+# Initialize logging
+setup_logging()
 
 app = FastAPI(title="Fuel Tracker API", version="1.0.0")
 
@@ -12,6 +27,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Register exception handlers
+app.add_exception_handler(FuelTrackerException, fuel_tracker_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(SQLAlchemyError, sqlalchemy_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
 
 # Include routers
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])

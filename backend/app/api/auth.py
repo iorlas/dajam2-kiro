@@ -4,18 +4,15 @@ Authentication API endpoints.
 from fastapi import APIRouter, Depends, HTTPException, Response, Request
 from fastapi.security import HTTPBearer
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from typing import Optional
 
 from app.database.connection import get_db
 from app.models.user import User
-from app.models.auth_event import AuthEvent
-from app.core.security import (
-    hash_password, 
-    verify_password, 
-    validate_password_strength, 
-    validate_email_format
-)
+from app.core.security import hash_password, verify_password
+from app.core.validation import validate_email_format, validate_password_strength
+from app.core.exceptions import ValidationError, AuthenticationError
+from app.core.audit_logger import AuditLogger, AuthEventType
 from app.core.sessions import SessionManager, get_session_cookie_config
 
 router = APIRouter()
@@ -23,9 +20,11 @@ router = APIRouter()
 
 # Request/Response models
 class SignupRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    
     email: EmailStr
     password: str
-    display_name: Optional[str] = None
+    display_name: Optional[str] = Field(None, alias="displayName")
 
 
 class SigninRequest(BaseModel):
@@ -34,16 +33,20 @@ class SigninRequest(BaseModel):
 
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True,
+        populate_by_name=True,
+        # This ensures aliases are used in JSON serialization
+        ser_json_by_alias=True
+    )
+    
     id: int
     email: str
-    display_name: Optional[str]
-    preferred_currency: str
-    preferred_distance_unit: str
-    preferred_volume_unit: str
-    timezone: Optional[str]
-
-    class Config:
-        from_attributes = True
+    display_name: Optional[str] = Field(None, alias="displayName")
+    preferred_currency: str = Field(alias="preferredCurrency")
+    preferred_distance_unit: str = Field(alias="preferredDistanceUnit")
+    preferred_volume_unit: str = Field(alias="preferredVolumeUnit")
+    timezone: Optional[str] = None
 
 
 class AuthResponse(BaseModel):
@@ -51,16 +54,7 @@ class AuthResponse(BaseModel):
     message: str
 
 
-def log_auth_event(db: Session, user_id: Optional[int], event_type: str, request: Request):
-    """Log authentication events for audit purposes."""
-    event = AuthEvent(
-        user_id=user_id,
-        event_type=event_type,
-        ip_address=request.client.host if request.client else None,
-        user_agent=request.headers.get("user-agent")
-    )
-    db.add(event)
-    db.commit()
+
 
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> Optional[User]:
@@ -87,17 +81,17 @@ async def signup(
     # Validate email format
     email_valid, email_error = validate_email_format(signup_data.email)
     if not email_valid:
-        raise HTTPException(status_code=400, detail=email_error)
+        raise ValidationError(email_error, field="email")
     
     # Validate password strength
     password_valid, password_error = validate_password_strength(signup_data.password)
     if not password_valid:
-        raise HTTPException(status_code=400, detail=password_error)
+        raise ValidationError(password_error, field="password")
     
     # Check if email already exists
     existing_user = db.query(User).filter(User.email == signup_data.email.lower()).first()
     if existing_user:
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise ValidationError("Email already registered", field="email")
     
     # Create new user
     hashed_password = hash_password(signup_data.password)
@@ -112,7 +106,7 @@ async def signup(
     db.refresh(user)
     
     # Log signup event
-    log_auth_event(db, user.id, "signup", request)
+    AuditLogger.log_auth_event(db, AuthEventType.SIGNUP, user.id, request)
     
     # Create session and set cookie
     session_id = SessionManager.create_session(db, user.id)
@@ -140,16 +134,16 @@ async def signin(
     # Find user by email
     user = db.query(User).filter(User.email == signin_data.email.lower()).first()
     if not user:
-        log_auth_event(db, None, "signin_failed", request)
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+        AuditLogger.log_auth_event(db, AuthEventType.SIGNIN_FAILED, None, request)
+        raise AuthenticationError("Invalid email or password")
     
     # Verify password
     if not verify_password(signin_data.password, user.password_hash):
-        log_auth_event(db, user.id, "signin_failed", request)
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+        AuditLogger.log_auth_event(db, AuthEventType.SIGNIN_FAILED, user.id, request)
+        raise AuthenticationError("Invalid email or password")
     
     # Log successful signin
-    log_auth_event(db, user.id, "signin_success", request)
+    AuditLogger.log_auth_event(db, AuthEventType.SIGNIN_SUCCESS, user.id, request)
     
     # Create session and set cookie
     session_id = SessionManager.create_session(db, user.id)
@@ -184,7 +178,7 @@ async def signout(
         
         # Log signout event
         if user:
-            log_auth_event(db, user.id, "signout", request)
+            AuditLogger.log_auth_event(db, AuthEventType.SIGNOUT, user.id, request)
     
     # Clear session cookie
     response.delete_cookie("session_id", path="/")
@@ -204,6 +198,6 @@ async def get_current_user_profile(
     """
     user = get_current_user(request, db)
     if not user:
-        raise HTTPException(status_code=401, detail="Not authenticated")
+        raise AuthenticationError("Not authenticated")
     
     return UserResponse.from_orm(user)

@@ -1,7 +1,7 @@
 /**
  * API client functions for fuel entries
  */
-import { API_BASE_URL } from './config';
+import { apiClient } from './client';
 
 export interface FuelEntry {
   id: number;
@@ -68,33 +68,11 @@ export interface FuelEntryFilters {
   sort_order?: 'asc' | 'desc';
 }
 
-const API_BASE = `${API_BASE_URL}/fuel-entries/`;
-
 /**
  * Create a new fuel entry
  */
 export async function createFuelEntry(data: FuelEntryCreate): Promise<FuelEntry> {
-  const response = await fetch(API_BASE, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    if (error.detail?.errors) {
-      // Create a custom error with structured validation data
-      const validationError = new Error('Validation failed');
-      (validationError as any).validationErrors = error.detail.errors;
-      throw validationError;
-    }
-    throw new Error(error.detail || 'Failed to create fuel entry');
-  }
-
-  return response.json();
+  return apiClient.post<FuelEntry>('/fuel-entries', data);
 }
 
 /**
@@ -109,72 +87,29 @@ export async function getFuelEntries(filters: FuelEntryFilters = {}): Promise<Fu
     }
   });
 
-  const response = await fetch(`${API_BASE}?${params}`, {
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || 'Failed to fetch fuel entries');
-  }
-
-  return response.json();
+  const queryString = params.toString();
+  const endpoint = queryString ? `/fuel-entries?${queryString}` : '/fuel-entries';
+  
+  return apiClient.get<FuelEntryListResponse>(endpoint);
 }
 
 /**
  * Get a specific fuel entry by ID
  */
 export async function getFuelEntry(id: number): Promise<FuelEntry> {
-  const response = await fetch(`${API_BASE}/${id}`, {
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || 'Failed to fetch fuel entry');
-  }
-
-  return response.json();
+  return apiClient.get<FuelEntry>(`/fuel-entries/${id}`);
 }
 
 /**
  * Update a fuel entry
  */
 export async function updateFuelEntry(id: number, data: FuelEntryUpdate): Promise<FuelEntry> {
-  const response = await fetch(`${API_BASE}/${id}/`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    if (error.detail?.errors) {
-      // Create a custom error with structured validation data
-      const validationError = new Error('Validation failed');
-      (validationError as any).validationErrors = error.detail.errors;
-      throw validationError;
-    }
-    throw new Error(error.detail || 'Failed to update fuel entry');
-  }
-
-  return response.json();
+  return apiClient.put<FuelEntry>(`/fuel-entries/${id}`, data);
 }
 
 /**
  * Delete a fuel entry
  */
 export async function deleteFuelEntry(id: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/${id}/`, {
-    method: 'DELETE',
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || 'Failed to delete fuel entry');
-  }
+  return apiClient.delete<void>(`/fuel-entries/${id}`);
 }

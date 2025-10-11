@@ -3,7 +3,7 @@ User profile management API endpoints.
 """
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, validator
+from pydantic import BaseModel, Field, validator, ConfigDict
 from typing import Optional
 
 from app.database.connection import get_db
@@ -15,10 +15,12 @@ router = APIRouter()
 
 # Request/Response models
 class ProfileUpdateRequest(BaseModel):
-    display_name: Optional[str] = None
-    preferred_currency: Optional[str] = None
-    preferred_distance_unit: Optional[str] = None
-    preferred_volume_unit: Optional[str] = None
+    model_config = ConfigDict(populate_by_name=True)
+    
+    display_name: Optional[str] = Field(None, alias="displayName")
+    preferred_currency: Optional[str] = Field(None, alias="preferredCurrency")
+    preferred_distance_unit: Optional[str] = Field(None, alias="preferredDistanceUnit")
+    preferred_volume_unit: Optional[str] = Field(None, alias="preferredVolumeUnit")
     timezone: Optional[str] = None
 
     @validator('preferred_currency')
@@ -71,16 +73,20 @@ class ProfileUpdateRequest(BaseModel):
 
 
 class ProfileResponse(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True,
+        populate_by_name=True,
+        # This ensures aliases are used in JSON serialization
+        ser_json_by_alias=True
+    )
+    
     id: int
     email: str
-    display_name: Optional[str]
-    preferred_currency: str
-    preferred_distance_unit: str
-    preferred_volume_unit: str
-    timezone: Optional[str]
-
-    class Config:
-        from_attributes = True
+    display_name: Optional[str] = Field(None, alias="displayName")
+    preferred_currency: str = Field(alias="preferredCurrency")
+    preferred_distance_unit: str = Field(alias="preferredDistanceUnit")
+    preferred_volume_unit: str = Field(alias="preferredVolumeUnit")
+    timezone: Optional[str] = None
 
 
 @router.get("", response_model=ProfileResponse)

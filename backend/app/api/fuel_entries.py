@@ -186,7 +186,7 @@ def get_previous_entry(session: Session, user_id: int, vehicle_id: int, entry_da
     return get_previous_fuel_entry(session, user_id, vehicle_id, entry_date, exclude_id)
 
 
-@router.post("/", response_model=FuelEntryResponse, status_code=201)
+@router.post("", response_model=FuelEntryResponse, status_code=201)
 def create_fuel_entry(
     entry_data: FuelEntryCreate,
     db: Session = Depends(get_db),
@@ -250,7 +250,7 @@ def create_fuel_entry(
     return response_data
 
 
-@router.get("/", response_model=FuelEntryListResponse)
+@router.get("", response_model=FuelEntryListResponse)
 def list_fuel_entries(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_authenticated_user),

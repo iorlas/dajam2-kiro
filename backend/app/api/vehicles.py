@@ -1,9 +1,9 @@
 """
 Vehicle management API endpoints.
 """
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, validator
+from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
 
@@ -11,6 +11,8 @@ from app.database.connection import get_db
 from app.models.vehicle import Vehicle
 from app.api.auth import get_current_user
 from app.models.user import User
+from app.core.validation import validate_vehicle_data
+from app.core.exceptions import ValidationError, AuthenticationError, NotFoundError, ConflictError
 
 router = APIRouter()
 
@@ -23,48 +25,6 @@ class VehicleCreateRequest(BaseModel):
     year: Optional[int] = None
     fuel_type: Optional[str] = None
 
-    @validator('name')
-    def validate_name(cls, v):
-        if not v or not v.strip():
-            raise ValueError('Vehicle name is required')
-        if len(v.strip()) > 100:
-            raise ValueError('Vehicle name must be 100 characters or less')
-        return v.strip()
-
-    @validator('make')
-    def validate_make(cls, v):
-        if v is not None:
-            v = v.strip()
-            if len(v) > 50:
-                raise ValueError('Make must be 50 characters or less')
-            return v if v else None
-        return None
-
-    @validator('model')
-    def validate_model(cls, v):
-        if v is not None:
-            v = v.strip()
-            if len(v) > 50:
-                raise ValueError('Model must be 50 characters or less')
-            return v if v else None
-        return None
-
-    @validator('year')
-    def validate_year(cls, v):
-        if v is not None:
-            if v < 1900 or v > 2030:
-                raise ValueError('Year must be between 1900 and 2030')
-        return v
-
-    @validator('fuel_type')
-    def validate_fuel_type(cls, v):
-        if v is not None:
-            v = v.strip()
-            if len(v) > 20:
-                raise ValueError('Fuel type must be 20 characters or less')
-            return v if v else None
-        return None
-
 
 class VehicleUpdateRequest(BaseModel):
     name: Optional[str] = None
@@ -72,50 +32,6 @@ class VehicleUpdateRequest(BaseModel):
     model: Optional[str] = None
     year: Optional[int] = None
     fuel_type: Optional[str] = None
-
-    @validator('name')
-    def validate_name(cls, v):
-        if v is not None:
-            if not v or not v.strip():
-                raise ValueError('Vehicle name cannot be empty')
-            if len(v.strip()) > 100:
-                raise ValueError('Vehicle name must be 100 characters or less')
-            return v.strip()
-        return v
-
-    @validator('make')
-    def validate_make(cls, v):
-        if v is not None:
-            v = v.strip()
-            if len(v) > 50:
-                raise ValueError('Make must be 50 characters or less')
-            return v if v else None
-        return None
-
-    @validator('model')
-    def validate_model(cls, v):
-        if v is not None:
-            v = v.strip()
-            if len(v) > 50:
-                raise ValueError('Model must be 50 characters or less')
-            return v if v else None
-        return None
-
-    @validator('year')
-    def validate_year(cls, v):
-        if v is not None:
-            if v < 1900 or v > 2030:
-                raise ValueError('Year must be between 1900 and 2030')
-        return v
-
-    @validator('fuel_type')
-    def validate_fuel_type(cls, v):
-        if v is not None:
-            v = v.strip()
-            if len(v) > 20:
-                raise ValueError('Fuel type must be 20 characters or less')
-            return v if v else None
-        return None
 
 
 class VehicleResponse(BaseModel):
@@ -137,7 +53,7 @@ def require_authenticated_user(request: Request, db: Session = Depends(get_db)) 
     """Dependency to require authenticated user."""
     user = get_current_user(request, db)
     if not user:
-        raise HTTPException(status_code=401, detail="Authentication required")
+        raise AuthenticationError("Authentication required")
     return user
 
 
@@ -149,12 +65,12 @@ def get_user_vehicle(vehicle_id: int, user: User, db: Session) -> Vehicle:
     ).first()
     
     if not vehicle:
-        raise HTTPException(status_code=404, detail="Vehicle not found")
+        raise NotFoundError("Vehicle not found", resource_type="vehicle")
     
     return vehicle
 
 
-@router.get("/", response_model=List[VehicleResponse])
+@router.get("", response_model=List[VehicleResponse])
 async def get_vehicles(
     user: User = Depends(require_authenticated_user),
     db: Session = Depends(get_db)
@@ -168,7 +84,7 @@ async def get_vehicles(
     return [VehicleResponse.from_orm(vehicle) for vehicle in vehicles]
 
 
-@router.post("/", response_model=VehicleResponse)
+@router.post("", response_model=VehicleResponse)
 async def create_vehicle(
     vehicle_data: VehicleCreateRequest,
     user: User = Depends(require_authenticated_user),
@@ -179,6 +95,10 @@ async def create_vehicle(
     
     Requirements: 3.1, 8.1
     """
+    # Validate input data
+    data_dict = vehicle_data.dict()
+    validate_vehicle_data(data_dict)
+    
     # Check if user already has a vehicle with this name
     existing_vehicle = db.query(Vehicle).filter(
         Vehicle.user_id == user.id,
@@ -186,10 +106,7 @@ async def create_vehicle(
     ).first()
     
     if existing_vehicle:
-        raise HTTPException(
-            status_code=400, 
-            detail="You already have a vehicle with this name"
-        )
+        raise ConflictError("You already have a vehicle with this name")
     
     # Create new vehicle
     vehicle = Vehicle(
@@ -237,27 +154,30 @@ async def update_vehicle(
     """
     vehicle = get_user_vehicle(vehicle_id, user, db)
     
-    # Check for name conflicts if name is being updated
-    if vehicle_data.name and vehicle_data.name != vehicle.name:
-        existing_vehicle = db.query(Vehicle).filter(
-            Vehicle.user_id == user.id,
-            Vehicle.name == vehicle_data.name,
-            Vehicle.id != vehicle_id
-        ).first()
-        
-        if existing_vehicle:
-            raise HTTPException(
-                status_code=400,
-                detail="You already have a vehicle with this name"
-            )
-    
-    # Update fields that were provided
+    # Get only the fields that were provided
     update_data = vehicle_data.dict(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(vehicle, field, value)
     
-    db.commit()
-    db.refresh(vehicle)
+    if update_data:
+        # Validate the update data
+        validate_vehicle_data(update_data)
+        
+        # Check for name conflicts if name is being updated
+        if 'name' in update_data and update_data['name'] != vehicle.name:
+            existing_vehicle = db.query(Vehicle).filter(
+                Vehicle.user_id == user.id,
+                Vehicle.name == update_data['name'],
+                Vehicle.id != vehicle_id
+            ).first()
+            
+            if existing_vehicle:
+                raise ConflictError("You already have a vehicle with this name")
+        
+        # Update fields that were provided
+        for field, value in update_data.items():
+            setattr(vehicle, field, value)
+        
+        db.commit()
+        db.refresh(vehicle)
     
     return VehicleResponse.from_orm(vehicle)
 

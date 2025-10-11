@@ -2,22 +2,20 @@
  * Settings page component for user profile and preferences management.
  */
 import React, { useState, useEffect } from 'react';
-import { User, UpdateUserProfileRequest } from '../types/user';
+import { UpdateUserProfileRequest } from '../types/user';
 import { updateProfile, deleteProfile, exportProfileData } from '../api/profile';
-import { getCurrentUser } from '../api/auth';
 import { getUserDisplayValues } from '../utils/conversions';
-import AuthForm from '../components/AuthForm';
+import { useAuth } from '../contexts/AuthContext';
+import { useError } from '../components/ErrorProvider';
 
 interface SettingsProps {}
 
 const Settings: React.FC<SettingsProps> = () => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, refreshUser, logout } = useAuth();
+  const { addError } = useError();
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState<UpdateUserProfileRequest>({});
@@ -32,10 +30,6 @@ const Settings: React.FC<SettingsProps> = () => {
   };
 
   useEffect(() => {
-    checkAuthentication();
-  }, []);
-
-  useEffect(() => {
     if (user) {
       setFormData({
         displayName: user.displayName,
@@ -47,30 +41,6 @@ const Settings: React.FC<SettingsProps> = () => {
     }
   }, [user]);
 
-  const checkAuthentication = async () => {
-    try {
-      setLoading(true);
-      console.log('Checking authentication...');
-      const currentUser = await getCurrentUser();
-      console.log('User authenticated:', currentUser);
-      setUser(currentUser);
-      setIsAuthenticated(true);
-      setError(null);
-    } catch (err) {
-      console.log('Authentication check failed:', err);
-      setIsAuthenticated(false);
-      setError(null); // Don't show error for unauthenticated users
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAuthSuccess = (authenticatedUser: User) => {
-    setUser(authenticatedUser);
-    setIsAuthenticated(true);
-    setError(null);
-  };
-
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,14 +48,13 @@ const Settings: React.FC<SettingsProps> = () => {
     
     try {
       setSaving(true);
-      setError(null);
       setSuccess(null);
 
-      const updatedUser = await updateProfile(formData);
-      setUser(updatedUser);
+      await updateProfile(formData);
+      await refreshUser(); // Refresh user data in context
       setSuccess('Settings saved successfully');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save settings');
+      addError(err);
     } finally {
       setSaving(false);
     }
@@ -101,10 +70,10 @@ const Settings: React.FC<SettingsProps> = () => {
   const handleDeleteAccount = async () => {
     try {
       await deleteProfile();
-      // Redirect to home or login page after deletion
-      window.location.href = '/';
+      logout();
+      setShowDeleteConfirm(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete account');
+      addError(err);
     }
   };
 
@@ -125,7 +94,7 @@ const Settings: React.FC<SettingsProps> = () => {
       
       setSuccess('Data exported successfully');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to export data');
+      addError(err);
     }
   };
 
@@ -146,26 +115,6 @@ const Settings: React.FC<SettingsProps> = () => {
     };
   };
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-64">
-        <div className="text-gray-600">Loading...</div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">Settings</h1>
-        <p className="text-center text-gray-600 mb-8">
-          Please sign in to access your settings and preferences.
-        </p>
-        <AuthForm onAuthSuccess={handleAuthSuccess} />
-      </div>
-    );
-  }
-
   if (!user) {
     return (
       <div className="flex justify-center items-center min-h-64">
@@ -179,12 +128,6 @@ const Settings: React.FC<SettingsProps> = () => {
   return (
     <div className="max-w-4xl mx-auto p-6">
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Settings</h1>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
-          <p className="text-red-800">{error}</p>
-        </div>
-      )}
 
       {success && (
         <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-md">
